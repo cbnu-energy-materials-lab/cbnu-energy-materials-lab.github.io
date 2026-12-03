@@ -1,0 +1,65 @@
+{
+  "title": "Selected Publications",
+  "subtitle_ko": "주요 연구 논문",
+  "intro": "Selected publications by Ayeong Byeon and collaborators. See Google Scholar for the broader publication record.",
+  "scholar_label": "Google Scholar",
+  "scholar_url": "https://scholar.google.com/citations?user=d-nEzYcAAAAJ&hl=ko",
+  "items": [
+    {
+      "title": "Enhanced electroproduction of hydrogen peroxide with oxidized boron-doped carbon catalysts synthesized from gaseous CO₂",
+      "authors": "W. C. Yun, J. Yang, D. Lee, J. Lee, J. Kim, A. Byeon, J. W. Lee",
+      "journal": "Journal of CO₂ Utilization",
+      "volume": "84",
+      "pages": "102833",
+      "year": 2024,
+      "doi": "10.1016/j.jcou.2024.102833"
+    },
+    {
+      "title": "Non-precious Metal Catalysts for Two-Electron Oxygen Reduction Reaction",
+      "authors": "A. Byeon, W. C. Yun, J. M. Kim, J. W. Lee",
+      "journal": "ChemElectroChem",
+      "volume": "10",
+      "pages": "e202300234",
+      "year": 2023,
+      "doi": "10.1002/celc.202300234",
+      "issue": "17"
+    },
+    {
+      "title": "CO₂-derived edge-boron-doped hierarchical porous carbon catalysts for highly effective electrochemical H₂O₂ production",
+      "authors": "A. Byeon, J. W. Choi, H. W. Lee, W. C. Yun, W. Zhang, C.-K. Hwang, S. Y. Lee, S. S. Han, J. M. Kim, J. W. Lee",
+      "journal": "Applied Catalysis B: Environmental",
+      "volume": "329",
+      "pages": "122557",
+      "year": 2023,
+      "doi": "10.1016/j.apcatb.2023.122557"
+    },
+    {
+      "title": "Recent progress in heteroatom-doped carbon electrocatalysts for the two-electron oxygen reduction reaction",
+      "authors": "A. Byeon, W. C. Yun, J. M. Kim, J. W. Lee",
+      "journal": "Chemical Engineering Journal",
+      "volume": "456",
+      "pages": "141042",
+      "year": 2023,
+      "doi": "10.1016/j.cej.2022.141042"
+    },
+    {
+      "title": "Coupled effect of TiO₂−x and N defects in pyrolytic waste plastics-derived carbon on anchoring polysulfides in the electrode of Li-S batteries",
+      "authors": "H. Kim, J. Yang, H. Gim, B. Hwang, A. Byeon, K.-H. Lee, J. W. Lee",
+      "journal": "Electrochimica Acta",
+      "volume": "408",
+      "pages": "139924",
+      "year": 2022,
+      "doi": "10.1016/j.electacta.2022.139924"
+    },
+    {
+      "title": "Highly active oxygen reduction reaction on Fe-nanoclustered hierarchical porous carbon derived from CO₂",
+      "authors": "A. Byeon, H. Kim, J. H. Park, G. M. Kim, J. W. Lee",
+      "journal": "Chemical Communications",
+      "volume": "57",
+      "pages": "13538–13541",
+      "year": 2021,
+      "doi": "10.1039/D1CC05390F",
+      "issue": "99"
+    }
+  ]
+}

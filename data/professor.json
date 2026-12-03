@@ -1,0 +1,53 @@
+{
+  "name": "Ayeong Byeon",
+  "name_ko": "변아영",
+  "title": "Assistant Professor",
+  "title_ko": "조교수",
+  "section_title": "Professor",
+  "section_subtitle_ko": "연구실 지도교수",
+  "department": "Department of Chemical Engineering",
+  "university": "Chungbuk National University",
+  "email": "aybyeon@cbnu.ac.kr",
+  "phone": "043-261-2373",
+  "scholar_url": "https://scholar.google.com/citations?user=d-nEzYcAAAAJ&hl=ko",
+  "intro": "Ayeong Byeon is an Assistant Professor in the Department of Chemical Engineering at Chungbuk National University. Research interests include battery electrode materials, carbon-based electrocatalysts, and electrochemical energy conversion.",
+  "education": [
+    {
+      "period": "2012.02–2017.02",
+      "degree": "Ph.D.",
+      "department": "Department of Chemical and Biomolecular Engineering",
+      "institution": "Korea Advanced Institute of Science and Technology (KAIST)"
+    },
+    {
+      "period": "2008.03–2012.02",
+      "degree": "B.S.",
+      "department": "Department of Chemical Engineering",
+      "institution": "Chungbuk National University"
+    }
+  ],
+  "career": [
+    {
+      "period": "2024.03–Present",
+      "position": "Assistant Professor",
+      "institution": "Chungbuk National University",
+      "department": "Department of Chemical Engineering"
+    },
+    {
+      "period": "2018.07–2024.01",
+      "position": "책임",
+      "position_ko": "책임",
+      "institution": "LG Chem"
+    },
+    {
+      "period": "2017.02–2018.07",
+      "position": "Postdoctoral Researcher",
+      "institution": "Korea Institute of Science and Technology (KIST)"
+    }
+  ],
+  "photo": "/assets/images/professor.jpg",
+  "research_interests": [
+    "Battery electrode materials",
+    "Carbon materials",
+    "Electrocatalysts"
+  ]
+}

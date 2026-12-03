@@ -1,0 +1,72 @@
+{
+  "title": "Research",
+  "subtitle_ko": "연구 분야",
+  "intro": "We investigate materials for lithium-ion batteries and electrochemical reactions, from electrode composition and surface modification to carbon-based catalysts.",
+  "areas": [
+    {
+      "title": "Battery Electrode Materials",
+      "title_ko": "이차전지 전극 소재",
+      "short_title": "Batteries",
+      "summary": "Cathode and anode materials for lithium-ion batteries.",
+      "description": "We study cathode and anode materials for lithium-ion batteries, with a focus on material composition, local structure, and cathode surface modification.",
+      "topics": [
+        "Cathode and anode materials",
+        "Short-range order and capacity",
+        "Lithium-excess composition",
+        "Surface coating of cathode materials"
+      ]
+    },
+    {
+      "title": "CO₂-Derived Carbon",
+      "title_ko": "이산화탄소 유래 탄소 소재",
+      "short_title": "Carbon Materials",
+      "summary": "Carbon materials for electrochemical applications.",
+      "description": "We investigate carbon materials derived from carbon dioxide and their electrochemical applications in the oxygen reduction reaction, supercapacitors, and batteries.",
+      "topics": [
+        "CO₂-derived carbon materials",
+        "Oxygen reduction reaction",
+        "Supercapacitors and batteries"
+      ]
+    },
+    {
+      "title": "H₂O₂ Electrosynthesis",
+      "title_ko": "과산화수소 전기화학 합성",
+      "short_title": "H₂O₂ Electrosynthesis",
+      "summary": "Carbon-based catalysts for hydrogen peroxide production.",
+      "description": "We study carbon-based electrocatalysts for the electrochemical synthesis of hydrogen peroxide. Research publications include heteroatom-doped carbon and catalysts for the two-electron oxygen reduction reaction.",
+      "topics": [
+        "Carbon-based electrocatalysts",
+        "Heteroatom-doped carbon",
+        "Two-electron oxygen reduction"
+      ]
+    },
+    {
+      "title": "Water-Splitting Electrocatalysts",
+      "title_ko": "수전해 촉매",
+      "short_title": "Water Splitting",
+      "summary": "Electrocatalyst materials for water splitting.",
+      "description": "We investigate electrocatalyst materials for water splitting as part of our research on electrochemical energy conversion.",
+      "topics": [
+        "Water-splitting electrocatalysts",
+        "Electrochemical energy conversion"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "title": "Short-range order and capacity",
+      "title_ko": "단거리 질서와 용량의 관계",
+      "image": "/assets/images/research-short-range-order.png"
+    },
+    {
+      "title": "Control of lithium excess",
+      "title_ko": "리튬 과량 조성 조절",
+      "image": "/assets/images/research-lithium-excess.png"
+    },
+    {
+      "title": "Cathode surface coating",
+      "title_ko": "양극 소재 표면 코팅",
+      "image": "/assets/images/research-surface-coating.png"
+    }
+  ]
+}

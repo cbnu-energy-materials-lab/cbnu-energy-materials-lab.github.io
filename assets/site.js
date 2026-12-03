@@ -1,0 +1,375 @@
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => Array.from(document.querySelectorAll(selector));
+  const text = value => value == null ? '' : String(value);
+  const escape = value => text(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const list = value => Array.isArray(value) ? value : [];
+  const record = value => value && typeof value === 'object' && !Array.isArray(value);
+  const state = {};
+  const views = $$('.view');
+  const nav = $('#primary-nav');
+  const menu = $('#menu-toggle');
+  const routeLabels = {home:'Home',professor:'Professor',members:'Members',research:'Research',publications:'Publications',contact:'Contact'};
+  const groups = [
+    ['postdoc','Postdoctoral Researchers','Postdoctoral Researcher'],
+    ['phd','Ph.D. Students','Ph.D. Student'],
+    ['masters','M.S. Students','M.S. Student'],
+    ['undergraduate','Undergraduate Researchers','Undergraduate Researcher'],
+    ['other','Researchers','Researcher']
+  ];
+  const knownGroups = new Set(groups.map(group => group[0]));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let observer = null;
+  let selectedGroup = 'all';
+  let loading = false;
+  let figureTrigger = null;
+  if ('IntersectionObserver' in window && !reducedMotion.matches) {
+    try {
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        }
+      }, {threshold:0.08,rootMargin:'0px 0px -20px 0px'});
+    } catch (_) { observer = null; }
+  }
+  function revealIn(container) {
+    if (!observer || reducedMotion.matches || !container) return;
+    container.querySelectorAll('.reveal:not(.reveal-ready)').forEach(element => {
+      if (!element.closest('[hidden]')) {
+        element.classList.add('reveal-ready');
+        try { observer.observe(element); }
+        catch (_) { element.classList.add('is-visible'); }
+      }
+    });
+  }
+  function safeURL(value, relative = false) {
+    const input = text(value).trim();
+    if (!input || /[\u0000-\u001f\u007f]/.test(input)) return '';
+    if (!relative && !/^https?:\/\//i.test(input)) return '';
+    try {
+      const url = new URL(input, document.baseURI);
+      return ['http:','https:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
+    } catch (_) { return ''; }
+  }
+  function emailURL(value) {
+    const email = text(value).trim();
+    return /^[^\s<>"?&#]+@[^\s<>"?&#]+\.[^\s<>"?&#]+$/.test(email)
+      ? 'mailto:' + encodeURIComponent(email).replace(/%40/g,'@') : '';
+  }
+  function valueAt(path) { return path.split('.').reduce((value,key) => value?.[key], state); }
+  function populateFields() {
+    $$('[data-text]').forEach(element => {
+      if (state[element.dataset.text.split('.')[0]]) {
+        element.textContent = text(valueAt(element.dataset.text));
+        if (element.hasAttribute('data-hide-empty')) element.hidden = !element.textContent.trim();
+      }
+    });
+    $$('[data-href]').forEach(element => {
+      if (!state[element.dataset.href.split('.')[0]]) return;
+      const url = safeURL(valueAt(element.dataset.href));
+      element.hidden = !url;
+      if (url) element.href = url; else element.removeAttribute('href');
+    });
+    $$('[data-email]').forEach(element => {
+      if (!state[element.dataset.email.split('.')[0]]) return;
+      const url = emailURL(valueAt(element.dataset.email));
+      element.hidden = !url;
+      if (url) element.href = url; else element.removeAttribute('href');
+    });
+    $$('[data-phone]').forEach(element => {
+      if (!state[element.dataset.phone.split('.')[0]]) return;
+      const phone = text(valueAt(element.dataset.phone));
+      const number = phone.replace(/[^\d+]/g,'');
+      element.textContent = phone;
+      element.hidden = !number;
+      if (number) element.href = 'tel:' + number; else element.removeAttribute('href');
+    });
+    if (state.lab) {
+      const lines = list(state.lab.home_headline).map(text).filter(line => line.trim());
+      const headline = lines.length ? lines : [text(state.lab.name)];
+      $('#home-title').innerHTML = headline.map((line,index) => index === headline.length - 1 ? '<span>' + escape(line) + '</span>' : escape(line)).join('<br>');
+      const logo = safeURL(state.lab.logo,true);
+      $('#university-logo').hidden = !logo;
+      if (logo) $('#university-logo').src = logo;
+      $('#university-logo').alt = [state.lab.university,state.lab.university_ko].filter(Boolean).join(' — ');
+      $('.brand').setAttribute('aria-label',text(state.lab.name) + ' home');
+      $('meta[name="description"]').content = text(state.lab.intro);
+      $('meta[property="og:title"]').content = [state.lab.name,state.lab.university].filter(Boolean).join(' | ');
+      $('meta[property="og:description"]').content = text(state.lab.tagline);
+    }
+    if (state.contact && state.contact.phone_international === state.contact.phone) $('#contact-phone-international').hidden = true;
+    updateTitle();
+  }
+  function placeholder(name) {
+    return '<div class="portrait placeholder" role="img" aria-label="Photo coming soon for ' + escape(name) + '"><svg viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="40" cy="26" r="13"/><path d="M15 70v-8a25 25 0 0 1 50 0v8"/></svg><small>Photo coming soon</small></div>';
+  }
+  function portrait(person) {
+    const src = safeURL(person.photo,true);
+    return src ? '<div class="portrait"><img src="' + escape(src) + '" alt="' + escape(person.name) + '" loading="lazy" decoding="async" width="240" height="320"></div>' : placeholder(person.name);
+  }
+  const envelope = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+  function renderMembers() {
+    const members = list(state.members).filter(record);
+    const byGroup = new Map(groups.map(group => [group[0],[]]));
+    members.forEach(person => byGroup.get(knownGroups.has(person.group) ? person.group : 'other').push(person));
+    $('#member-groups').innerHTML = groups.map(([key,heading,role]) => {
+      const people = byGroup.get(key);
+      if (!people.length) return '';
+      return '<section class="member-group" data-group="' + key + '" aria-labelledby="group-' + key + '"><div class="group-heading"><h2 id="group-' + key + '">' + heading + '</h2><span>' + people.length + '</span></div>' + people.map(person => {
+        const interests = list(person.research).map(text).filter(interest => interest.trim());
+        const email = emailURL(person.email);
+        return '<article class="member-card reveal">' + portrait(person) + '<div class="member-info"><p class="member-role">' + role + '</p><h3 class="member-name">' + escape(person.name) + (person.koName ? '<span class="member-ko" lang="ko">' + escape(person.koName) + '</span>' : '') + '</h3>' + (interests.length ? '<p class="research-label">Research Interests</p><ul class="research-lines">' + interests.map(interest => '<li>' + escape(interest) + '</li>').join('') + '</ul>' : '') + (email ? '<a class="member-email" href="' + escape(email) + '">' + envelope + '<span>' + escape(person.email) + '</span></a>' : '') + '</div></article>';
+      }).join('') + '</section>';
+    }).join('');
+    const photographed = members.filter(person => safeURL(person.photo,true));
+    const featured = photographed.filter(person => person.group === 'phd');
+    photographed.forEach(person => { if (!featured.includes(person)) featured.push(person); });
+    $('#home-portraits').innerHTML = featured.slice(0,3).map(portrait).join('');
+    $('#home-portraits').hidden = !featured.length;
+    filterMembers();
+  }
+  function filterMembers() {
+    let count = 0;
+    $$('[data-member-filter]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.memberFilter === selectedGroup)));
+    $$('.member-group').forEach(group => {
+      group.hidden = selectedGroup !== 'all' && group.dataset.group !== selectedGroup;
+      if (!group.hidden) count += group.querySelectorAll('.member-card').length;
+    });
+    $('#member-count').textContent = count + (count === 1 ? ' member' : ' members');
+    $('#members-empty').hidden = count !== 0;
+    revealIn($('#members'));
+  }
+  function timeline(items,education = false) {
+    return list(items).filter(record).map(item => '<div class="timeline-item"><p class="timeline-date">' + escape(item.period) + '</p><div><h3>' + escape(education ? item.degree : item.position) + '</h3>' + (!education && item.position_ko && item.position_ko !== item.position ? '<p lang="ko">' + escape(item.position_ko) + '</p>' : '') + '<p>' + escape(item.institution) + '</p>' + (item.department ? '<p>' + escape(item.department) + '</p>' : '') + '</div></div>').join('');
+  }
+  function renderProfessor() {
+    const professor = state.professor;
+    $('#professor-photo').innerHTML = portrait(professor);
+    $('#professor-career').innerHTML = timeline(professor.career);
+    $('#professor-education').innerHTML = timeline(professor.education,true);
+    $('#professor-topics').innerHTML = list(professor.research_interests).map(interest => '<span class="topic-tag">' + escape(interest) + '</span>').join('');
+  }
+  const icons = [
+    '<rect x="8" y="5" width="28" height="34" rx="3"/><path d="M17 5V2h10v3M22 12v10m-5-5h10M17 30h10"/>',
+    '<path d="m22 3 16 9v20L22 41 6 32V12Z M6 12l16 10 16-10M22 22v19"/><circle cx="22" cy="22" r="4" fill="currentColor" stroke="none"/>',
+    '<path d="M17 4v13L7 33a5 5 0 0 0 4 7h22a5 5 0 0 0 4-7L27 17V4M14 4h16M12 27h20"/><circle cx="20" cy="33" r="1"/><circle cx="28" cy="29" r="1"/>',
+    '<path d="M22 3S8 18 8 28a14 14 0 0 0 28 0C36 18 22 3 22 3Z"/><path d="m23 17-7 12h7l-2 9 8-14h-7Z"/>'
+  ];
+  function renderResearch() {
+    const areas = list(state.research.areas).filter(record);
+    $('#home-topics').innerHTML = areas.map((area,index) => '<a href="#research" class="topic-link reveal"><svg class="topic-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">' + icons[index % icons.length] + '</svg><h3>' + escape(area.short_title || area.title) + '</h3><p>' + escape(area.summary) + '</p></a>').join('');
+    $('#research-areas').innerHTML = areas.map(area => '<article class="research-area reveal"><h2>' + escape(area.title) + '</h2><p class="subtitle-ko" lang="ko">' + escape(area.title_ko) + '</p><p>' + escape(area.description) + '</p><ul>' + list(area.topics).map(topic => '<li class="topic-tag">' + escape(topic) + '</li>').join('') + '</ul></article>').join('');
+    const figures = list(state.research.figures).filter(figure => record(figure) && safeURL(figure.image,true));
+    $('#research-figure-section').hidden = !figures.length;
+    $('#research-figures').innerHTML = figures.map((figure,index) => '<figure class="figure-card' + (index === 0 ? ' wide' : '') + ' reveal"><button type="button" class="figure-open" data-title="' + escape(figure.title) + '" aria-label="Enlarge: ' + escape(figure.title) + '"><img src="' + escape(safeURL(figure.image,true)) + '" alt="' + escape(figure.title) + '" loading="lazy" decoding="async"></button><figcaption><h3>' + escape(figure.title) + '</h3><p lang="ko">' + escape(figure.title_ko) + '</p></figcaption></figure>').join('');
+  }
+  function publicationCitation(publication) {
+    let citation = text(publication.journal).trim();
+    if (publication.volume) citation += ' ' + text(publication.volume);
+    if (publication.issue) citation += ' (' + text(publication.issue) + ')';
+    if (publication.pages) citation += (citation ? ', ' : '') + text(publication.pages);
+    if (publication.year) citation += ' (' + text(publication.year) + ')';
+    return citation.trim();
+  }
+  function publicationDOI(publication) {
+    const doi = text(publication.doi).trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,'').replace(/^doi:\s*/i,'');
+    return /^10\.\d{4,9}\/\S+$/i.test(doi) ? {label:doi,url:'https://doi.org/' + encodeURIComponent(doi).replace(/%2F/g,'/')} : null;
+  }
+  function renderPublications() {
+    const publications = list(state.publications.items).filter(record);
+    $('#publication-list').innerHTML = publications.map(publication => {
+      const doi = publicationDOI(publication);
+      const authors = escape(publication.authors).replace(/A\. Byeon/g,'<strong>A. Byeon</strong>');
+      return '<article class="publication-item" data-year="' + escape(publication.year) + '"><p class="pub-year">' + escape(publication.year) + '</p><div><h2>' + escape(publication.title) + '</h2><p class="pub-authors">' + authors + '</p><p class="pub-journal">' + escape(publicationCitation(publication)) + '</p>' + (doi ? '<a class="doi-link" href="' + escape(doi.url) + '" target="_blank" rel="noopener noreferrer">DOI: ' + escape(doi.label) + '</a>' : '') + '</div></article>';
+    }).join('');
+    const previousYear = $('#publication-year').value;
+    const years = [...new Set(publications.map(publication => text(publication.year)).filter(Boolean))].sort((a,b) => Number(b) - Number(a));
+    $('#publication-year').innerHTML = '<option value="">All years</option>' + years.map(year => '<option value="' + escape(year) + '">' + escape(year) + '</option>').join('');
+    if (years.includes(previousYear)) $('#publication-year').value = previousYear;
+    const first = publications[0];
+    $('#home-publication-section').hidden = !first;
+    if (first) {
+      const doi = publicationDOI(first);
+      $('#home-publication').innerHTML = '<article class="home-pub reveal"><p class="pub-year-large">' + escape(first.year) + '</p><div><h3>' + escape(first.title) + '</h3><p>' + escape(publicationCitation(first)) + '</p>' + (doi ? '<a class="text-link" href="' + escape(doi.url) + '" target="_blank" rel="noopener noreferrer">Read publication</a>' : '') + '</div></article>';
+    } else $('#home-publication').replaceChildren();
+    filterPublications();
+  }
+  function filterPublications() {
+    const needle = $('#publication-query').value.trim().toLocaleLowerCase();
+    const year = $('#publication-year').value;
+    let count = 0;
+    $$('.publication-item').forEach(item => {
+      const matches = (!needle || item.textContent.toLocaleLowerCase().includes(needle)) && (!year || item.dataset.year === year);
+      item.hidden = !matches;
+      if (matches) count++;
+    });
+    $('#publication-count').textContent = count + (count === 1 ? ' publication' : ' publications');
+    $('#publication-empty').hidden = count > 0;
+  }
+  function currentPage() {
+    const requested = location.hash.slice(1).split('/')[0];
+    return Object.prototype.hasOwnProperty.call(routeLabels,requested) ? requested : 'home';
+  }
+  function updateTitle() {
+    const lab = state.lab?.name || 'Energy Materials Laboratory';
+    document.title = currentPage() === 'home' ? lab + ' | CBNU' : routeLabels[currentPage()] + ' | ' + lab + ' · CBNU';
+  }
+  function closeMenu() {
+    nav.classList.remove('is-open');
+    menu.setAttribute('aria-expanded','false');
+    menu.textContent = 'Menu';
+  }
+  function route(focusHeading) {
+    const page = currentPage();
+    for (const view of views) view.hidden = view.id !== page;
+    nav.querySelectorAll('a').forEach(anchor => {
+      if (anchor.getAttribute('href') === '#' + page) anchor.setAttribute('aria-current','page');
+      else anchor.removeAttribute('aria-current');
+    });
+    updateTitle();
+    closeMenu();
+    window.scrollTo(0,0);
+    const active = document.getElementById(page);
+    if (focusHeading) active.querySelector('h1')?.focus({preventScroll:true});
+    requestAnimationFrame(() => revealIn(active));
+  }
+  function closeDialog() {
+    const dialog = $('#figure-dialog');
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+    figureTrigger?.focus({preventScroll:true});
+  }
+  function validateData(kind,data) {
+    if (!record(data)) throw new Error('Invalid content: ' + kind);
+    if (kind === 'site') {
+      for (const key of ['lab','contact']) {
+        if (data[key] == null) data[key] = {};
+        if (!record(data[key])) throw new Error('Invalid site content');
+      }
+    }
+    const arrays = {members:['members'],research:['areas','figures'],publications:['items']}[kind] || [];
+    for (const key of arrays) {
+      // Pages CMS may omit an optional field when the editor clears it.
+      if (data[key] == null) data[key] = [];
+      if (!Array.isArray(data[key])) throw new Error('Invalid content list: ' + kind);
+    }
+    return data;
+  }
+  async function loadData() {
+    if (loading) return;
+    loading = true;
+    $('#main').setAttribute('aria-busy','true');
+    $('#reload-data').disabled = true;
+    $('#site-status').classList.remove('is-error');
+    $('#site-status-text').textContent = 'Loading laboratory information…';
+    $('#reload-data').hidden = true;
+    $('#status-source').hidden = true;
+    const delayedStatus = setTimeout(() => { $('#site-status').hidden = false; },350);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(),15000);
+    const kinds = ['site','professor','members','research','publications'];
+    const results = await Promise.allSettled(kinds.map(async kind => {
+      const response = await fetch(new URL('data/' + kind + '.json',document.baseURI),{cache:'no-store',signal:controller.signal});
+      if (!response.ok) throw new Error('Content request failed: ' + kind);
+      return validateData(kind,await response.json());
+    }));
+    clearTimeout(timeout);
+    clearTimeout(delayedStatus);
+    const failed = [];
+    results.forEach((result,index) => {
+      const kind = kinds[index];
+      if (result.status === 'rejected') { failed.push(kind); return; }
+      if (kind === 'site') Object.assign(state,result.value);
+      else if (kind === 'members') state.members = result.value.members;
+      else state[kind] = result.value;
+    });
+    try {
+      populateFields();
+      if (state.members) renderMembers();
+      if (state.professor) renderProfessor();
+      if (state.research) renderResearch();
+      if (state.publications) renderPublications();
+      revealIn(document.getElementById(currentPage()));
+    } catch (error) {
+      failed.push('display');
+      console.error('Laboratory content could not be displayed.',error);
+    }
+    $('#site-status').hidden = failed.length === 0;
+    if (failed.length) {
+      $('#site-status').classList.add('is-error');
+      $('#site-status-text').textContent = 'Some laboratory information could not be loaded. Please try again.';
+      $('#reload-data').hidden = false;
+      $('#status-source').hidden = false;
+    }
+    document.documentElement.dataset.contentState = failed.length ? 'error' : 'ready';
+    $('#main').setAttribute('aria-busy','false');
+    $('#reload-data').disabled = false;
+    loading = false;
+  }
+  menu.addEventListener('click',() => {
+    const open = !nav.classList.contains('is-open');
+    nav.classList.toggle('is-open',open);
+    menu.setAttribute('aria-expanded',String(open));
+    menu.textContent = open ? 'Close' : 'Menu';
+  });
+  document.addEventListener('keydown',event => {
+    if (event.key === 'Escape' && nav.classList.contains('is-open')) { closeMenu(); menu.focus(); }
+  });
+  document.addEventListener('click',event => {
+    if (!event.target.closest('.site-header')) closeMenu();
+    const figure = event.target.closest('.figure-open');
+    if (figure) {
+      const source = figure.querySelector('img');
+      if (!source || figure.disabled) return;
+      $('#dialog-image').src = source.src;
+      $('#dialog-image').alt = source.alt;
+      $('#dialog-title').textContent = figure.dataset.title;
+      figureTrigger = figure;
+      const dialog = $('#figure-dialog');
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else { dialog.setAttribute('open',''); dialog.scrollIntoView(); }
+      return;
+    }
+    const anchor = event.target.closest('a[href^="#"]');
+    if (!anchor || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (anchor.classList.contains('skip-link')) {
+      event.preventDefault(); views.find(view => !view.hidden)?.querySelector('h1')?.focus({preventScroll:false});
+    } else if (anchor.getAttribute('href') === location.hash) { event.preventDefault(); route(true); }
+  });
+  document.addEventListener('error',event => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement)) return;
+    const container = image.closest('.portrait');
+    if (container) container.outerHTML = placeholder(image.alt);
+    const figure = image.closest('.figure-open');
+    if (figure) { figure.disabled = true; figure.setAttribute('aria-label','Image unavailable: ' + image.alt); }
+  },true);
+  $$('[data-member-filter]').forEach(button => button.addEventListener('click',() => { selectedGroup = button.dataset.memberFilter; filterMembers(); }));
+  $('#publication-query').addEventListener('input',filterPublications);
+  $('#publication-year').addEventListener('change',filterPublications);
+  $('#publication-reset').addEventListener('click',() => { $('#publication-query').value = ''; $('#publication-year').value = ''; filterPublications(); $('#publication-query').focus(); });
+  $('#dialog-close').addEventListener('click',closeDialog);
+  $('#figure-dialog').addEventListener('click',event => {
+    const dialog = $('#figure-dialog');
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeDialog();
+  });
+  $('#back-top').addEventListener('click',() => {
+    window.scrollTo({top:0,behavior:reducedMotion.matches ? 'auto' : 'smooth'});
+    views.find(view => !view.hidden)?.querySelector('h1')?.focus({preventScroll:true});
+  });
+  $('#reload-data').addEventListener('click',loadData);
+  window.addEventListener('hashchange',() => route(true));
+  if (reducedMotion.addEventListener) reducedMotion.addEventListener('change',() => {
+    if (reducedMotion.matches) { observer?.disconnect(); $$('.reveal-ready').forEach(element => element.classList.add('is-visible')); }
+  });
+  $('#copyright-year').textContent = new Date().getFullYear();
+  route(false);
+  document.body.classList.add('has-js');
+  loadData();
+})();

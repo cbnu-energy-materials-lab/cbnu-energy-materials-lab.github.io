@@ -1,0 +1,95 @@
+{
+  "members": [
+    {
+      "name": "Arunprasath Sathyaseelan",
+      "koName": "",
+      "group": "postdoc",
+      "email": "arunprasath@chungbuk.ac.kr",
+      "photo": "/assets/images/arunprasath-sathyaseelan.svg",
+      "research": [
+        "Design and development of two-dimensional high-entropy alloys",
+        "Metallenes for anion-exchange membrane water electrolyzers (AEMWE)"
+      ]
+    },
+    {
+      "name": "Jun Young Lee",
+      "koName": "이준영",
+      "group": "phd",
+      "email": "wnsdud1302@gmail.com",
+      "photo": "/assets/images/jun-young-lee.jpg",
+      "research": [
+        "Cathode materials for lithium-ion batteries"
+      ]
+    },
+    {
+      "name": "Yeonwoo Kang",
+      "koName": "강연우",
+      "group": "phd",
+      "email": "kl6374@chungbuk.ac.kr",
+      "photo": "/assets/images/yeonwoo-kang.svg",
+      "research": [
+        "Cathode materials for lithium-ion batteries"
+      ]
+    },
+    {
+      "name": "Hyunjin Yoon",
+      "koName": "윤현진",
+      "group": "phd",
+      "email": "hj535@chungbuk.ac.kr",
+      "photo": "/assets/images/hyunjin-yoon.svg",
+      "research": [
+        "Cathode materials for lithium-ion batteries"
+      ]
+    },
+    {
+      "name": "Hyeonji Jeong",
+      "koName": "정현지",
+      "group": "masters",
+      "email": "trace1219@chungbuk.ac.kr",
+      "photo": "/assets/images/hyeonji-jeong.svg",
+      "research": [
+        "Cathode materials for lithium-ion batteries"
+      ]
+    },
+    {
+      "name": "Moon Yerin",
+      "koName": "문예린",
+      "group": "undergraduate",
+      "email": "ddott0617@chungbuk.ac.kr",
+      "photo": "/assets/images/moon-yerin.svg",
+      "research": [
+        "Cathode materials for lithium-ion batteries"
+      ]
+    },
+    {
+      "name": "Kim Myeongseop",
+      "koName": "김명섭",
+      "group": "undergraduate",
+      "email": "lim343094@naver.com",
+      "photo": "",
+      "research": [
+        "Silicon-based anode materials for lithium-ion batteries"
+      ]
+    },
+    {
+      "name": "Choi MyongJun",
+      "koName": "최명준",
+      "group": "undergraduate",
+      "email": "choimj2977cbnu@gmail.com",
+      "photo": "/assets/images/choi-myongjun.svg",
+      "research": [
+        "Silicon-based anode materials for lithium-ion batteries"
+      ]
+    },
+    {
+      "name": "CHOI SEUNGJU",
+      "koName": "최승주",
+      "group": "undergraduate",
+      "email": "incogoogl3@gmail.com",
+      "photo": "/assets/images/choi-seungju.svg",
+      "research": [
+        "Silicon-based anode materials for lithium-ion batteries"
+      ]
+    }
+  ]
+}
