@@ -417,3 +417,33 @@ html[data-animations="false"] #publications .pub-branch::after,
   .publication-archive{margin-top:0;padding-top:0;border-top:0}
   #professor .profile-reveal,#publications .reveal{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
 }
+
+/* The remaining pages share the professor profile's entrance rhythm. */
+:is(#members,#research,#publications,#contact) .page-reveal{min-width:0}
+:is(#members,#research,#publications,#contact) .page-reveal.reveal-ready{
+  opacity:0;
+  transform:translate3d(0,18px,0);
+  transition:opacity 780ms ease,transform 780ms cubic-bezier(.2,.72,.22,1);
+  transition-delay:var(--reveal-delay,0ms);
+}
+:is(#members,#research,#publications,#contact) .page-reveal.from-left.reveal-ready:not(.is-visible){transform:translate3d(-20px,8px,0)}
+:is(#members,#research,#publications,#contact) .page-reveal.from-right.reveal-ready:not(.is-visible){transform:translate3d(18px,16px,0)}
+:is(#members,#research,#publications,#contact) .page-top .page-reveal.reveal-ready:not(.is-visible){transform:translate3d(0,16px,0)}
+:is(#members,#research,#publications,#contact) .page-reveal.reveal-ready.is-visible{opacity:1;transform:none}
+#members .member-photo{width:100%;min-width:0}
+#members .member-photo>.portrait{width:100%}
+
+@media(max-width:700px){
+  :is(#members,#research,#publications,#contact) .page-reveal.from-left.reveal-ready:not(.is-visible){transform:translate3d(-10px,10px,0)}
+  :is(#members,#research,#publications,#contact) .page-reveal.from-right.reveal-ready:not(.is-visible){transform:translate3d(10px,16px,0)}
+}
+html[data-animations="false"] :is(#members,#research,#publications,#contact) .page-reveal,
+:is(#members,#research,#publications,#contact)[data-view-motion="false"] .page-reveal{
+  opacity:1!important;transform:none!important;transition:none!important;animation:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  :is(#members,#research,#publications,#contact) .page-reveal{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+}
+@media print{
+  :is(#members,#research,#publications,#contact) .page-reveal{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+}

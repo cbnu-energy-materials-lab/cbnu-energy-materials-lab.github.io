@@ -30,6 +30,8 @@
   let selectedGroup = 'all';
   let selectedTimelineYear = '';
   const revealReplays = new Map();
+  const pendingReveals = new WeakSet();
+  const motionPages = new Set(['professor','members','research','publications','contact']);
   let loading = false;
   let figureTrigger = null;
   let heroFrame = 0;
@@ -39,7 +41,7 @@
     try {
       observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting && entry.target.isConnected && !entry.target.closest('[hidden]') && !pendingReveals.has(entry.target)) {
             entry.target.classList.add('is-visible');
             observer.unobserve(entry.target);
           }
@@ -57,6 +59,7 @@
     if (!replay) return;
     cancelAnimationFrame(replay.frame);
     replay.elements.forEach(element => {
+      pendingReveals.delete(element);
       element.style.removeProperty('transition');
       element.classList.add('is-visible');
     });
@@ -64,7 +67,8 @@
   }
   function configureViewMotion() {
     if (!reducedMotion.matches && state.display?.theme?.animations !== false) ensureRevealObserver();
-    for (const [id,enabled] of [['professor',state.display?.professor?.motion !== false],['publications',state.display?.publications?.timeline_motion !== false]]) {
+    for (const id of motionPages) {
+      const enabled = id === 'publications' ? state.display?.publications?.timeline_motion !== false : state.display?.[id]?.motion !== false;
       const view = document.getElementById(id);
       if (!view) continue;
       const motion = !!observer && !reducedMotion.matches && state.display?.theme?.animations !== false && enabled;
@@ -80,9 +84,10 @@
   }
   function revealIn(container) {
     if (!container) return;
-    container.querySelectorAll('.reveal:not(.reveal-ready)').forEach(element => {
-      if (!element.closest('[hidden]')) {
-        if (!revealMotionEnabled(element)) { element.classList.add('is-visible'); return; }
+    container.querySelectorAll('.reveal').forEach(element => {
+      if (!element.closest('[hidden]') && !pendingReveals.has(element)) {
+        if (!revealMotionEnabled(element)) { observer?.unobserve(element); element.classList.add('is-visible'); return; }
+        if (element.classList.contains('is-visible')) return;
         element.classList.add('reveal-ready');
         try { observer.observe(element); }
         catch (_) { element.classList.add('is-visible'); }
@@ -94,35 +99,41 @@
     cancelRevealReplay(container);
     const elements = Array.from(container.querySelectorAll(selector)).filter(element => !element.closest('[hidden]'));
     if (!revealMotionEnabled(container) || document.hidden) {
-      elements.forEach(element => element.classList.add('is-visible'));
+      elements.forEach(element => { observer?.unobserve(element); element.classList.add('is-visible'); });
       return;
     }
     elements.forEach(element => {
       observer.unobserve(element);
+      pendingReveals.add(element);
       element.style.transition = 'none';
       element.classList.add('reveal-ready');
       element.classList.remove('is-visible');
     });
-    const frame = requestAnimationFrame(() => {
-      revealReplays.delete(container);
-      elements.forEach(element => {
-        element.style.removeProperty('transition');
-        if (!element.isConnected || element.closest('[hidden]') || !revealMotionEnabled(element) || document.hidden) {
-          element.classList.add('is-visible');
-          return;
-        }
-        try { observer.observe(element); }
-        catch (_) { element.classList.add('is-visible'); }
+    const replay = {frame:0,elements};
+    revealReplays.set(container,replay);
+    // Let the reset state paint before re-observing, including repeated clicks on the active menu.
+    replay.frame = requestAnimationFrame(() => {
+      replay.frame = requestAnimationFrame(() => {
+        if (revealReplays.get(container) !== replay) return;
+        revealReplays.delete(container);
+        elements.forEach(element => {
+          pendingReveals.delete(element);
+          element.style.removeProperty('transition');
+          if (!element.isConnected || element.closest('[hidden]') || !revealMotionEnabled(element) || document.hidden) {
+            element.classList.add('is-visible');
+            return;
+          }
+          try { observer.observe(element); }
+          catch (_) { element.classList.add('is-visible'); }
+        });
       });
     });
-    revealReplays.set(container,{frame,elements});
   }
   function enterViewMotion(page) {
     const view = document.getElementById(page);
     if (!view || view.hidden) return;
     configureViewMotion();
-    if (page === 'professor' && state.professor) replayReveals(view,'.profile-reveal');
-    else if (page === 'publications' && state.publications) replayReveals(view,'.pub-year-heading, .pub-branch');
+    if (motionPages.has(page)) replayReveals(view,'.reveal');
     revealIn(view);
   }
   function safeURL(value, relative = false) {
@@ -314,6 +325,8 @@
   const envelope = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
   function renderMembers() {
     const members = list(state.members).filter(record);
+    cancelRevealReplay($('#members'));
+    $('#member-groups').querySelectorAll('.reveal').forEach(element => observer?.unobserve(element));
     const byGroup = new Map(groups.map(group => [group[0],[]]));
     members.forEach(person => byGroup.get(knownGroups.has(person.group) ? person.group : 'other').push(person));
     $$('[data-member-filter]').forEach(button => {
@@ -324,10 +337,10 @@
       const people = byGroup.get(key);
       if (!people.length) return '';
       const label = escape(memberGroupLabel(key));
-      return '<section class="member-group" data-group="' + key + '" aria-labelledby="group-' + key + '"><div class="group-heading"><h2 id="group-' + key + '">' + label + '</h2><span>' + people.length + '</span></div>' + people.map(person => {
+      return '<section class="member-group" data-group="' + key + '" aria-labelledby="group-' + key + '"><div class="group-heading page-reveal reveal" style="--reveal-delay:60ms"><h2 id="group-' + key + '">' + label + '</h2><span>' + people.length + '</span></div>' + people.map((person,index) => {
         const interests = list(person.research).map(text).filter(interest => interest.trim());
         const email = emailURL(person.email);
-        return '<article class="member-card reveal">' + portrait(person) + '<div class="member-info"><p class="member-role">' + label + '</p><h3 class="member-name">' + escape(person.name) + (person.koName ? '<span class="member-ko" lang="ko">' + escape(person.koName) + '</span>' : '') + '</h3>' + (interests.length ? '<p class="research-label">' + escape(displayText('members.interests_label','Research Interests')) + '</p><ul class="research-lines">' + interests.map(interest => '<li>' + escape(interest) + '</li>').join('') + '</ul>' : '') + (email ? '<a class="member-email" href="' + escape(email) + '">' + envelope + '<span>' + escape(person.email) + '</span></a>' : '') + '</div></article>';
+        return '<article class="member-card"><div class="member-photo page-reveal reveal from-left" style="--reveal-delay:' + (90 + index % 2 * 50) + 'ms">' + portrait(person) + '</div><div class="member-info page-reveal reveal from-right" style="--reveal-delay:' + (170 + index % 2 * 50) + 'ms"><p class="member-role">' + label + '</p><h3 class="member-name">' + escape(person.name) + (person.koName ? '<span class="member-ko" lang="ko">' + escape(person.koName) + '</span>' : '') + '</h3>' + (interests.length ? '<p class="research-label">' + escape(displayText('members.interests_label','Research Interests')) + '</p><ul class="research-lines">' + interests.map(interest => '<li>' + escape(interest) + '</li>').join('') + '</ul>' : '') + (email ? '<a class="member-email" href="' + escape(email) + '">' + envelope + '<span>' + escape(person.email) + '</span></a>' : '') + '</div></article>';
       }).join('') + '</section>';
     }).join('');
     const photographed = members.filter(person => safeURL(person.photo,true));
@@ -335,18 +348,23 @@
     photographed.forEach(person => { if (!featured.includes(person)) featured.push(person); });
     $('#home-portraits').innerHTML = featured.slice(0,3).map(portrait).join('');
     $('#home-portraits').hidden = !featured.length;
-    filterMembers();
+    filterMembers(false);
   }
-  function filterMembers() {
+  function filterMembers(replay = true) {
     let count = 0;
     $$('[data-member-filter]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.memberFilter === selectedGroup)));
     $$('.member-group').forEach(group => {
       group.hidden = selectedGroup !== 'all' && group.dataset.group !== selectedGroup;
       if (!group.hidden) count += group.querySelectorAll('.member-card').length;
+      else group.querySelectorAll('.reveal').forEach(element => observer?.unobserve(element));
     });
     $('#member-count').textContent = count + ' ' + (count === 1 ? displayText('common.members_singular','member') : displayText('common.members_plural','members'));
     $('#members-empty').hidden = count !== 0;
-    revealIn($('#members'));
+    if (currentPage() === 'members' && !loading) {
+      configureViewMotion();
+      if (replay) replayReveals($('#members'),'#member-groups .reveal');
+      revealIn($('#members'));
+    }
   }
   function timeline(items,education = false) {
     return list(items).filter(record).map(item => '<div class="timeline-item"><p class="timeline-date">' + escape(item.period) + '</p><div><h3>' + escape(education ? item.degree : item.position) + '</h3>' + (!education && item.position_ko && item.position_ko !== item.position ? '<p lang="ko">' + escape(item.position_ko) + '</p>' : '') + '<p>' + escape(item.institution) + '</p>' + (item.department ? '<p>' + escape(item.department) + '</p>' : '') + '</div></div>').join('');
@@ -366,11 +384,14 @@
   ];
   function renderResearch() {
     const areas = list(state.research.areas).filter(record);
+    cancelRevealReplay($('#research'));
+    $('#research-areas').querySelectorAll('.reveal').forEach(element => observer?.unobserve(element));
+    $('#research-figures').querySelectorAll('.reveal').forEach(element => observer?.unobserve(element));
     $('#home-topics').innerHTML = areas.map((area,index) => '<a href="#research" class="topic-link reveal"><svg class="topic-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">' + icons[index % icons.length] + '</svg><h3>' + escape(area.short_title || area.title) + '</h3><p>' + escape(area.summary) + '</p></a>').join('');
-    $('#research-areas').innerHTML = areas.map(area => '<article class="research-area reveal"><h2>' + escape(area.title) + '</h2><p class="subtitle-ko" lang="ko">' + escape(area.title_ko) + '</p><p>' + escape(area.description) + '</p><ul>' + list(area.topics).map(topic => '<li class="topic-tag">' + escape(topic) + '</li>').join('') + '</ul></article>').join('');
+    $('#research-areas').innerHTML = areas.map((area,index) => '<article class="research-area page-reveal reveal from-' + (index % 2 ? 'right' : 'left') + '" style="--reveal-delay:' + (80 + index % 2 * 100) + 'ms"><h2>' + escape(area.title) + '</h2><p class="subtitle-ko" lang="ko">' + escape(area.title_ko) + '</p><p>' + escape(area.description) + '</p><ul>' + list(area.topics).map(topic => '<li class="topic-tag">' + escape(topic) + '</li>').join('') + '</ul></article>').join('');
     const figures = list(state.research.figures).filter(figure => record(figure) && safeURL(figure.image,true));
     $('#research-figure-section').hidden = !figures.length;
-    $('#research-figures').innerHTML = figures.map((figure,index) => '<figure class="figure-card' + (index === 0 ? ' wide' : '') + ' reveal"><button type="button" class="figure-open" data-title="' + escape(figure.title) + '" aria-label="' + escape(displayText('common.enlarge_label','Enlarge') + ': ' + text(figure.title)) + '"><img src="' + escape(safeURL(figure.image,true)) + '" alt="' + escape(figure.title) + '" loading="lazy" decoding="async"></button><figcaption><h3>' + escape(figure.title) + '</h3><p lang="ko">' + escape(figure.title_ko) + '</p></figcaption></figure>').join('');
+    $('#research-figures').innerHTML = figures.map((figure,index) => '<figure class="figure-card' + (index === 0 ? ' wide' : '') + ' page-reveal reveal" style="--reveal-delay:' + (80 + index % 3 * 70) + 'ms"><button type="button" class="figure-open" data-title="' + escape(figure.title) + '" aria-label="' + escape(displayText('common.enlarge_label','Enlarge') + ': ' + text(figure.title)) + '"><img src="' + escape(safeURL(figure.image,true)) + '" alt="' + escape(figure.title) + '" loading="lazy" decoding="async"></button><figcaption><h3>' + escape(figure.title) + '</h3><p lang="ko">' + escape(figure.title_ko) + '</p></figcaption></figure>').join('');
   }
   function publicationCitation(publication) {
     let citation = text(publication.journal).trim();
@@ -464,6 +485,7 @@
     section.querySelectorAll('.pub-year-group').forEach(group => {
       group.hidden = !!selectedTimelineYear && group.dataset.year !== selectedTimelineYear;
       if (!group.hidden) count += group.querySelectorAll('.pub-timeline-card').length;
+      else group.querySelectorAll('.reveal').forEach(element => observer?.unobserve(element));
     });
     const status = $('#publication-timeline-status');
     if (status) status.textContent = (selectedTimelineYear ? publicationYearLabel(selectedTimelineYear) : displayText('publications.all_years','All years')) + ' · ' + publicationCountLabel(count);
@@ -477,13 +499,14 @@
     const publications = publicationsByYear(cmsPublications);
     cancelRevealReplay($('#publications'));
     renderPublicationTimeline(publications);
-    $('#publication-list').innerHTML = publications.map(publication => {
+    $('#publication-list').querySelectorAll('.reveal').forEach(element => observer?.unobserve(element));
+    $('#publication-list').innerHTML = publications.map((publication,index) => {
       const link = publicationLink(publication);
       const authors = escape(publication.authors).replace(/A\. Byeon/g,'<strong>A. Byeon</strong>');
       const thumbnail = publicationThumbnail(publication,'publication-image');
       const year = publicationYearKey(publication);
       const searchText = ['title','authors','journal','doi','url','summary'].map(key => text(publication[key])).join(' ');
-      return '<article class="publication-item' + (thumbnail ? ' has-image' : '') + '" data-year="' + escape(year) + '" data-search="' + escape(searchText) + '"><p class="pub-year">' + escape(publicationYearLabel(year)) + '</p>' + thumbnail + '<div class="pub-body"><h3 class="pub-title">' + escape(publicationTitle(publication)) + '</h3><p class="pub-authors">' + authors + '</p><p class="pub-journal">' + escape(publicationCitation(publication)) + '</p>' + (link ? '<a class="doi-link" href="' + escape(link.url) + '" target="_blank" rel="noopener noreferrer">' + escape(link.label) + '</a>' : '') + '</div></article>';
+      return '<article class="publication-item page-reveal reveal' + (thumbnail ? ' has-image' : '') + '" style="--reveal-delay:' + (60 + index % 3 * 50) + 'ms" data-year="' + escape(year) + '" data-search="' + escape(searchText) + '"><p class="pub-year">' + escape(publicationYearLabel(year)) + '</p>' + thumbnail + '<div class="pub-body"><h3 class="pub-title">' + escape(publicationTitle(publication)) + '</h3><p class="pub-authors">' + authors + '</p><p class="pub-journal">' + escape(publicationCitation(publication)) + '</p>' + (link ? '<a class="doi-link" href="' + escape(link.url) + '" target="_blank" rel="noopener noreferrer">' + escape(link.label) + '</a>' : '') + '</div></article>';
     }).join('');
     const previousYear = $('#publication-year').value;
     const years = [...new Set(publications.map(publicationYearKey))];
@@ -506,9 +529,12 @@
       const matches = (!needle || (item.dataset.search || item.textContent).toLocaleLowerCase().includes(needle)) && (!year || item.dataset.year === year);
       item.hidden = !matches;
       if (matches) count++;
+      else observer?.unobserve(item);
     });
     $('#publication-count').textContent = publicationCountLabel(count);
     $('#publication-empty').hidden = count > 0;
+    // Search changes only the results; reveal newly shown rows without replaying the page.
+    if (currentPage() === 'publications' && !loading) revealIn($('#publication-archive'));
   }
   function currentPage() {
     const requested = location.hash.slice(1).split('/')[0];
@@ -527,7 +553,10 @@
     const page = currentPage();
     for (const view of views) {
       view.hidden = view.id !== page;
-      if (view.hidden) cancelRevealReplay(view);
+      if (view.hidden) {
+        cancelRevealReplay(view);
+        view.querySelectorAll('.reveal').forEach(element => observer?.unobserve(element));
+      }
     }
     nav.querySelectorAll('a').forEach(anchor => {
       if (anchor.getAttribute('href') === '#' + page) anchor.setAttribute('aria-current','page');
@@ -540,10 +569,8 @@
     if (focusHeading) active.querySelector('h1')?.focus({preventScroll:true});
     if (page === 'home' && state.lab && !loading) playHeroIntro();
     else if (page !== 'home') stopHeroIntro();
-    const needsContent = page === 'professor' || page === 'publications';
-    if (!needsContent || (!loading && state[page])) {
-      requestAnimationFrame(() => { if (currentPage() === page) enterViewMotion(page); });
-    }
+    // Reset synchronously before this newly selected view can paint at its final position.
+    if (!loading && (!motionPages.has(page) || state[page])) enterViewMotion(page);
   }
   function closeDialog() {
     const dialog = $('#figure-dialog');
@@ -609,7 +636,6 @@
       if (state.professor) renderProfessor();
       if (state.research) renderResearch();
       if (state.publications) renderPublications();
-      if (currentPage() !== 'professor' && currentPage() !== 'publications') revealIn(document.getElementById(currentPage()));
     } catch (error) {
       failed.push('display');
       console.error('Laboratory content could not be displayed.',error);
@@ -737,7 +763,7 @@
     configureHero();
     configureViewMotion();
     if (!reducedMotion.matches && currentPage() === 'home' && !loading) playHeroIntro();
-    if (!reducedMotion.matches && !loading && ['professor','publications'].includes(currentPage())) enterViewMotion(currentPage());
+    if (!reducedMotion.matches && !loading && motionPages.has(currentPage())) enterViewMotion(currentPage());
   });
   document.addEventListener('visibilitychange',() => {
     if (document.hidden) {
