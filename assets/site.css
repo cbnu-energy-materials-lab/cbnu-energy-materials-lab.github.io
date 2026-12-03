@@ -113,8 +113,8 @@ html[data-animations="false"] .member-card:hover .portrait>svg{transform:none}
   height:100%;
   max-width:none;
   object-fit:cover;
-  object-position:65% center;
-  transform:scale(1.035);
+  object-position:50% center;
+  transform:none;
 }
 .hero-cover .hero-backdrop::after{
   content:"";
@@ -209,7 +209,7 @@ html[data-animations="false"] .member-card:hover .portrait>svg{transform:none}
 }
 .hero.is-intro-static .hero-step{opacity:1;transform:none;animation:none}
 .hero.is-intro-static .hero-gradient{opacity:0;animation:none}
-.hero.is-intro-static .hero-backdrop>img{transform:scale(1.035);animation:none}
+.hero.is-intro-static .hero-backdrop>img{transform:none;animation:none}
 @keyframes eml-hero-rise{
   from{opacity:0;transform:translate3d(0,28px,0)}
   to{opacity:1;transform:translate3d(0,0,0)}
@@ -221,8 +221,8 @@ html[data-animations="false"] .member-card:hover .portrait>svg{transform:none}
   100%{opacity:0;transform:translate3d(55%,0,0)}
 }
 @keyframes eml-hero-pan{
-  from{transform:translate3d(1.1%,0,0) scale(1.075)}
-  to{transform:translate3d(0,0,0) scale(1.035)}
+  from{transform:translate3d(.25%,0,0) scale(1.018)}
+  to{transform:none}
 }
 @media(min-width:1450px){
   .hero-cover .hero-inner{min-height:690px;padding-block:90px 76px}
@@ -272,11 +272,11 @@ html[data-hero-motion="false"] .hero .hero-gradient,
 .hero[data-hero-motion="false"] .hero-gradient{opacity:0!important;animation:none!important}
 html[data-animations="false"] .hero .hero-backdrop>img,
 html[data-hero-motion="false"] .hero .hero-backdrop>img,
-.hero[data-hero-motion="false"] .hero-backdrop>img{animation:none!important;transform:scale(1.035)}
+.hero[data-hero-motion="false"] .hero-backdrop>img{animation:none!important;transform:none}
 @media(prefers-reduced-motion:reduce){
   .hero .hero-step{opacity:1!important;transform:none!important;animation:none!important}
   .hero .hero-gradient{opacity:0!important;animation:none!important}
-  .hero .hero-backdrop>img{animation:none!important;transform:scale(1.035)}
+  .hero .hero-backdrop>img{animation:none!important;transform:none}
 }
 @media print{
   .hero .hero-backdrop,.hero .hero-gradient{display:none!important}
@@ -286,4 +286,134 @@ html[data-hero-motion="false"] .hero .hero-backdrop>img,
   .hero h1 .hero-line,.hero h1 .hero-step{color:#172832!important}
   .hero-cover .hero-description,.hero-cover .hero-tagline-ko,.hero-cover .hero-meta{color:#172832!important}
   .hero-cover .eyebrow,.hero h1 .hero-accent{color:#881743!important}
+}
+
+/* Research publications unfold along a shared year rail. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+.publication-page{min-width:0}
+.publication-journey{--publication-branch-gap:88px;min-width:0}
+.publication-journey-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:24px 40px;margin-bottom:27px}
+.publication-journey-head>div{max-width:760px;min-width:0}
+.publication-journey-head h2,.publication-archive-head h2{font-size:2.25rem;letter-spacing:-.035em;line-height:1.2;overflow-wrap:anywhere}
+.publication-journey-head .eyebrow,.publication-archive-head .eyebrow{margin-bottom:13px}
+.publication-journey-head .lead,.publication-archive-head .lead{margin-top:15px;font-size:1rem;max-width:720px}
+.pub-list-jump{background:transparent;border:0;border-bottom:1px solid var(--wine);padding-inline:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.publication-year-nav{gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:45px}
+.has-js .publication-year-nav.js-only{display:flex}
+.publication-year-button{min-height:44px;max-width:100%;padding:8px 17px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);font-size:.875rem;font-weight:600;line-height:1.4;overflow-wrap:anywhere;transition:background .2s,border-color .2s,color .2s}
+.publication-year-button:hover{border-color:var(--wine);color:var(--wine)}
+.publication-year-button[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:#fff}
+.publication-tree{position:relative;min-width:0;padding-bottom:18px}
+.publication-tree::before{content:"";position:absolute;top:23px;bottom:55px;left:50%;width:1px;background:var(--line);transform:translateX(-50%);pointer-events:none}
+.pub-year-group{position:relative;min-width:0;scroll-margin-top:calc(var(--header) + 30px)}
+.pub-year-group+.pub-year-group{margin-top:52px}
+.pub-year-heading{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:30px;text-align:center}
+.pub-year-label{min-width:86px;max-width:100%;padding:10px 19px;border:1px solid var(--wine);border-radius:999px;background:var(--wine);color:#fff;font-size:1.25rem;font-weight:700;letter-spacing:.025em;line-height:1.25;overflow-wrap:anywhere}
+.pub-year-count{padding:0 10px;background:#fff;color:var(--muted);font-size:.875rem;line-height:1.5}
+.pub-year-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px var(--publication-branch-gap);align-items:start}
+.pub-branch{position:relative;min-width:0}
+.pub-branch.side-left{grid-column:1}
+.pub-branch.side-right{grid-column:2;margin-top:42px}
+.pub-branch::before{content:"";position:absolute;top:31px;width:calc(var(--publication-branch-gap) / 2);height:1px;background:var(--line);transform:scaleX(1);transition:transform 720ms cubic-bezier(.2,.72,.22,1);transition-delay:var(--reveal-delay,0ms);pointer-events:none}
+.pub-branch.side-left::before{right:calc(var(--publication-branch-gap) / -2);transform-origin:right center}
+.pub-branch.side-right::before{left:calc(var(--publication-branch-gap) / -2);transform-origin:left center}
+.pub-branch::after{content:"";position:absolute;top:28px;width:7px;height:7px;border:1px solid #fff;border-radius:50%;background:var(--wine);opacity:1;box-shadow:0 0 0 2px #fff;transition:opacity 550ms ease;transition-delay:var(--reveal-delay,0ms);pointer-events:none}
+.pub-branch.side-left::after{right:calc(var(--publication-branch-gap) / -2 - 3.5px)}
+.pub-branch.side-right::after{left:calc(var(--publication-branch-gap) / -2 - 3.5px)}
+.pub-timeline-card{position:relative;min-width:0;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 3px 16px #17283204;transition:border-color .2s}
+.pub-timeline-card:hover{border-color:var(--wine)}
+.pub-timeline-image{width:100%;height:190px;padding:17px;border:0;border-bottom:1px solid var(--line);border-radius:8px 8px 0 0;background:#fff;overflow:hidden}
+.pub-timeline-image img{width:100%;height:100%;max-height:none;min-width:0;min-height:0;object-fit:contain}
+.pub-timeline-image:focus-visible{outline:3px solid var(--wine);outline-offset:4px}
+.pub-timeline-body{min-width:0;padding:24px}
+.pub-timeline-journal{margin-bottom:12px;color:var(--wine);font-size:.875rem;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
+.pub-timeline-title{margin-bottom:14px;color:var(--ink);font-size:1.125rem;font-weight:600;letter-spacing:-.018em;line-height:1.55;overflow-wrap:anywhere}
+.pub-timeline-authors{color:var(--muted);font-size:.875rem;line-height:1.75;overflow-wrap:anywhere}
+.pub-timeline-summary{margin-top:15px;color:var(--ink);font-size:1rem;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
+.pub-timeline-links{display:flex;flex-wrap:wrap;gap:11px 18px;margin-top:18px;min-width:0}
+.pub-timeline-links a{max-width:100%;color:var(--wine);font-size:.875rem;font-weight:600;line-height:1.65;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
+.pub-year-heading.reveal-ready{transition-duration:720ms}
+.pub-year-heading.reveal-ready:not(.is-visible){transform:translate3d(0,16px,0)}
+.pub-branch.reveal-ready{transition-duration:780ms}
+.pub-branch.side-left.reveal-ready:not(.is-visible){transform:translate3d(-18px,18px,0)}
+.pub-branch.side-right.reveal-ready:not(.is-visible){transform:translate3d(18px,18px,0)}
+.pub-branch.reveal-ready:not(.is-visible)::before{transform:scaleX(0)}
+.pub-branch.reveal-ready:not(.is-visible)::after{opacity:0}
+.publication-archive{min-width:0;margin-top:76px;padding-top:54px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--header) + 28px)}
+.publication-journey[hidden]+.publication-archive{margin-top:0;padding-top:0;border-top:0}
+.publication-archive-head{margin-bottom:32px}
+.publication-archive-head h2:focus{outline:none}
+.publication-item h3.pub-title{font-size:1.2rem;line-height:1.6;letter-spacing:-.012em;margin-bottom:11px;max-width:900px;overflow-wrap:anywhere}
+#publication-empty h3{font-size:1.3rem;margin-bottom:14px}
+
+/* Professor profile parts enter independently, keeping the whole page readable. */
+#professor .profile-reveal{min-width:0}
+#professor .profile-reveal.reveal-ready{transition:opacity 780ms ease,transform 780ms cubic-bezier(.2,.72,.22,1);transition-delay:var(--profile-delay,var(--reveal-delay,0ms))}
+#professor .profile-photo.reveal-ready:not(.is-visible){transform:translate3d(-22px,8px,0)}
+#professor .professor-identity.reveal-ready:not(.is-visible),
+#professor .professor-about.reveal-ready:not(.is-visible){transform:translate3d(18px,18px,0)}
+#professor .page-top .profile-reveal.reveal-ready:not(.is-visible){transform:translate3d(0,16px,0)}
+#professor .profile-reveal.reveal-ready.is-visible{opacity:1;transform:none}
+
+@media(max-width:1000px){
+  .publication-journey{--publication-branch-gap:64px}
+  .pub-timeline-body{padding:22px}
+  .pub-timeline-title{font-size:1.0625rem}
+  .pub-timeline-image{height:170px;padding:14px}
+}
+@media(max-width:700px){
+  .publication-journey-head{gap:20px;margin-bottom:24px}
+  .publication-journey-head h2,.publication-archive-head h2{font-size:1.75rem}
+  .publication-journey-head .lead,.publication-archive-head .lead{font-size:1rem}
+  .publication-year-nav{gap:7px;margin-bottom:32px}
+  .publication-year-button{padding:8px 14px}
+  .publication-tree{padding-bottom:0}
+  .publication-tree::before{left:14px;bottom:40px;transform:none}
+  .pub-year-group+.pub-year-group{margin-top:40px}
+  .pub-year-heading{align-items:flex-start;text-align:left;margin-bottom:22px;padding-left:40px;gap:7px}
+  .pub-year-heading::before{content:"";position:absolute;top:16px;left:10px;width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:var(--wine);box-shadow:0 0 0 1px var(--wine)}
+  .pub-year-label{min-width:78px;padding:8px 15px;font-size:1.125rem}
+  .pub-year-count{padding-inline:0 6px}
+  .pub-year-branches{display:flex;flex-direction:column;gap:22px;padding-left:40px}
+  .pub-branch.side-left,.pub-branch.side-right{width:100%;margin-top:0}
+  .pub-branch.side-left::before,.pub-branch.side-right::before{left:-26px;right:auto;width:26px;transform-origin:left center}
+  .pub-branch.side-left::after,.pub-branch.side-right::after{left:-29.5px;right:auto}
+  .pub-branch.side-left.reveal-ready:not(.is-visible),.pub-branch.side-right.reveal-ready:not(.is-visible){transform:translate3d(0,20px,0)}
+  .pub-timeline-body{padding:20px}
+  .pub-timeline-title{font-size:1.0625rem;line-height:1.6}
+  .pub-timeline-image{height:180px;padding:14px}
+  .publication-archive{margin-top:54px;padding-top:38px}
+  .publication-archive-head{margin-bottom:27px}
+  #professor .profile-photo.reveal-ready:not(.is-visible){transform:translate3d(-12px,8px,0)}
+  #professor .professor-identity.reveal-ready:not(.is-visible),#professor .professor-about.reveal-ready:not(.is-visible){transform:translate3d(10px,18px,0)}
+}
+@media(max-width:640px){
+  .publication-item h3.pub-title{font-size:1.0625rem;line-height:1.65}
+}
+@media(max-width:370px){
+  .pub-year-heading,.pub-year-branches{padding-left:34px}
+  .pub-branch.side-left::before,.pub-branch.side-right::before{left:-20px;width:20px}
+  .pub-branch.side-left::after,.pub-branch.side-right::after{left:-23.5px}
+  .pub-timeline-body{padding:17px}
+  .pub-timeline-title{font-size:1rem}
+  .pub-timeline-image{height:160px;padding:12px}
+}
+
+html[data-animations="false"] #professor .profile-reveal,
+html[data-animations="false"] #publications .reveal,
+#professor[data-view-motion="false"] .profile-reveal,
+#publications[data-view-motion="false"] .reveal{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+html[data-animations="false"] #publications .pub-branch::before,
+#publications[data-view-motion="false"] .pub-branch::before{transform:scaleX(1)!important;transition:none!important;animation:none!important}
+html[data-animations="false"] #publications .pub-branch::after,
+#publications[data-view-motion="false"] .pub-branch::after{opacity:1!important;transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){
+  #professor .profile-reveal,#publications .reveal{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+  #publications .pub-branch::before{transform:scaleX(1)!important;transition:none!important}
+  #publications .pub-branch::after{opacity:1!important;transition:none!important}
+}
+@media print{
+  #publication-timeline-section{display:none!important}
+  .publication-archive{margin-top:0;padding-top:0;border-top:0}
+  #professor .profile-reveal,#publications .reveal{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
 }

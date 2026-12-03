@@ -16,7 +16,7 @@
   const initialPlaceholder = new WeakMap();
   const defaultBrandLogo = '/assets/images/eml-logo.png';
   const defaultHeroImage = 'assets/lattice.svg';
-  const defaultHeroBackground = '/assets/images/hero-lab-background.png';
+  const defaultHeroBackground = '/assets/images/hero-lab-background-hq.png';
   const groups = [
     ['postdoc','Postdoctoral Researchers'],
     ['phd','Doctor Course'],
@@ -28,11 +28,14 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let observer = null;
   let selectedGroup = 'all';
+  let selectedTimelineYear = '';
+  const revealReplays = new Map();
   let loading = false;
   let figureTrigger = null;
   let heroFrame = 0;
   let heroPendingTimeout = 0;
-  if ('IntersectionObserver' in window && !reducedMotion.matches) {
+  function ensureRevealObserver() {
+    if (observer || !('IntersectionObserver' in window) || reducedMotion.matches) return;
     try {
       observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
@@ -44,15 +47,83 @@
       }, {threshold:0.08,rootMargin:'0px 0px -20px 0px'});
     } catch (_) { observer = null; }
   }
+  ensureRevealObserver();
+  function revealMotionEnabled(element) {
+    return !!observer && !reducedMotion.matches && state.display?.theme?.animations !== false
+      && !element?.closest('.view[data-view-motion="false"]');
+  }
+  function cancelRevealReplay(container) {
+    const replay = revealReplays.get(container);
+    if (!replay) return;
+    cancelAnimationFrame(replay.frame);
+    replay.elements.forEach(element => {
+      element.style.removeProperty('transition');
+      element.classList.add('is-visible');
+    });
+    revealReplays.delete(container);
+  }
+  function configureViewMotion() {
+    if (!reducedMotion.matches && state.display?.theme?.animations !== false) ensureRevealObserver();
+    for (const [id,enabled] of [['professor',state.display?.professor?.motion !== false],['publications',state.display?.publications?.timeline_motion !== false]]) {
+      const view = document.getElementById(id);
+      if (!view) continue;
+      const motion = !!observer && !reducedMotion.matches && state.display?.theme?.animations !== false && enabled;
+      view.dataset.viewMotion = String(motion);
+      if (!motion) {
+        cancelRevealReplay(view);
+        view.querySelectorAll('.reveal-ready').forEach(element => {
+          observer?.unobserve(element);
+          element.classList.add('is-visible');
+        });
+      }
+    }
+  }
   function revealIn(container) {
-    if (!observer || reducedMotion.matches || state.display?.theme?.animations === false || !container) return;
+    if (!container) return;
     container.querySelectorAll('.reveal:not(.reveal-ready)').forEach(element => {
       if (!element.closest('[hidden]')) {
+        if (!revealMotionEnabled(element)) { element.classList.add('is-visible'); return; }
         element.classList.add('reveal-ready');
         try { observer.observe(element); }
         catch (_) { element.classList.add('is-visible'); }
       }
     });
+  }
+  function replayReveals(container,selector) {
+    if (!container) return;
+    cancelRevealReplay(container);
+    const elements = Array.from(container.querySelectorAll(selector)).filter(element => !element.closest('[hidden]'));
+    if (!revealMotionEnabled(container) || document.hidden) {
+      elements.forEach(element => element.classList.add('is-visible'));
+      return;
+    }
+    elements.forEach(element => {
+      observer.unobserve(element);
+      element.style.transition = 'none';
+      element.classList.add('reveal-ready');
+      element.classList.remove('is-visible');
+    });
+    const frame = requestAnimationFrame(() => {
+      revealReplays.delete(container);
+      elements.forEach(element => {
+        element.style.removeProperty('transition');
+        if (!element.isConnected || element.closest('[hidden]') || !revealMotionEnabled(element) || document.hidden) {
+          element.classList.add('is-visible');
+          return;
+        }
+        try { observer.observe(element); }
+        catch (_) { element.classList.add('is-visible'); }
+      });
+    });
+    revealReplays.set(container,{frame,elements});
+  }
+  function enterViewMotion(page) {
+    const view = document.getElementById(page);
+    if (!view || view.hidden) return;
+    configureViewMotion();
+    if (page === 'professor' && state.professor) replayReveals(view,'.profile-reveal');
+    else if (page === 'publications' && state.publications) replayReveals(view,'.pub-year-heading, .pub-branch');
+    revealIn(view);
   }
   function safeURL(value, relative = false) {
     const input = text(value).trim();
@@ -152,6 +223,7 @@
     root.style.fontSize = boundedNumber(theme.font_size,16,20,16) + 'px';
     root.dataset.animations = String(theme.animations !== false);
     configureHero();
+    configureViewMotion();
     if (theme.animations === false) {
       observer?.disconnect();
       $$('.reveal-ready').forEach(element => element.classList.add('is-visible'));
@@ -305,32 +377,124 @@
     if (publication.volume) citation += ' ' + text(publication.volume);
     if (publication.issue) citation += ' (' + text(publication.issue) + ')';
     if (publication.pages) citation += (citation ? ', ' : '') + text(publication.pages);
-    if (publication.year) citation += ' (' + text(publication.year) + ')';
+    const year = publicationYearKey(publication);
+    if (year !== 'undated') citation += ' (' + year + ')';
     return citation.trim();
   }
   function publicationDOI(publication) {
     const doi = text(publication.doi).trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,'').replace(/^doi:\s*/i,'');
     return /^10\.\d{4,9}\/\S+$/i.test(doi) ? {label:doi,url:'https://doi.org/' + encodeURIComponent(doi).replace(/%2F/g,'/')} : null;
   }
+  function publicationYearKey(publication) {
+    const year = text(publication.year).trim();
+    return /^[1-9]\d{3}$/.test(year) ? year : 'undated';
+  }
+  function publicationYearLabel(year) {
+    return year === 'undated' ? displayText('publications.no_year','Year not specified') : year;
+  }
+  function publicationTitle(publication) {
+    return text(publication.title).trim() || 'Untitled publication';
+  }
+  function publicationsByYear(publications) {
+    return publications.map((publication,index) => {
+      const year = publicationYearKey(publication);
+      return {publication,index,rank:year === 'undated' ? -1 : Number(year)};
+    })
+      .sort((a,b) => b.rank - a.rank || a.index - b.index)
+      .map(item => item.publication);
+  }
+  function publicationLink(publication) {
+    const url = safeURL(publication.url);
+    if (url) return {url,label:displayText('publications.view_paper','View publication')};
+    const doi = publicationDOI(publication);
+    return doi ? {url:doi.url,label:'DOI: ' + doi.label} : null;
+  }
+  function publicationCountLabel(count) {
+    return count + ' ' + (count === 1 ? displayText('common.publications_singular','publication') : displayText('common.publications_plural','publications'));
+  }
+  function publicationThumbnail(publication,className) {
+    const image = safeURL(publication.image,true);
+    if (!image) return '';
+    const description = text(publication.image_alt).trim() || publicationTitle(publication);
+    return '<button type="button" class="figure-open ' + className + '" data-title="' + escape(description) + '" aria-label="' + escape(displayText('common.enlarge_label','Enlarge') + ': ' + description) + '"><img src="' + escape(image) + '" alt="' + escape(description) + '" loading="lazy" decoding="async"></button>';
+  }
+  function renderPublicationTimeline(publications) {
+    const section = $('#publication-timeline-section');
+    const tree = $('#publication-timeline');
+    const yearNav = $('#publication-timeline-years');
+    if (!section || !tree || !yearNav) return;
+    tree.querySelectorAll('.reveal').forEach(element => observer?.unobserve(element));
+    const selectedPapers = publications.filter(publication => publication.show_in_timeline !== false);
+    section.hidden = state.publications.timeline_enabled === false || selectedPapers.length === 0;
+    if (section.hidden) {
+      tree.replaceChildren();
+      yearNav.replaceChildren();
+      if ($('#publication-timeline-status')) $('#publication-timeline-status').textContent = '';
+      selectedTimelineYear = '';
+      return;
+    }
+    const byYear = new Map();
+    selectedPapers.forEach(publication => {
+      const year = publicationYearKey(publication);
+      if (!byYear.has(year)) byYear.set(year,[]);
+      byYear.get(year).push(publication);
+    });
+    if (selectedTimelineYear && !byYear.has(selectedTimelineYear)) selectedTimelineYear = '';
+    yearNav.innerHTML = [['',displayText('publications.all_years','All years')],...Array.from(byYear.keys()).map(year => [year,publicationYearLabel(year)])]
+      .map(([value,label]) => '<button type="button" class="publication-year-button" data-timeline-year="' + escape(value) + '" aria-pressed="' + String(value === selectedTimelineYear) + '">' + escape(label) + '</button>').join('');
+    let branchIndex = 0;
+    tree.innerHTML = Array.from(byYear,([year,papers]) => {
+      const branches = papers.map(publication => {
+        const side = branchIndex++ % 2 === 0 ? 'left' : 'right';
+        const thumbnail = publicationThumbnail(publication,'pub-timeline-image');
+        const authors = escape(publication.authors).replace(/A\. Byeon/g,'<strong>A. Byeon</strong>');
+        const summary = text(publication.summary).trim();
+        const link = publicationLink(publication);
+        return '<div class="pub-branch side-' + side + ' reveal" style="--reveal-delay:' + (side === 'left' ? 70 : 150) + 'ms"><article class="pub-timeline-card' + (thumbnail ? ' has-image' : '') + '">' + thumbnail + '<div class="pub-timeline-body"><p class="pub-timeline-journal">' + escape(publicationCitation(publication)) + '</p><h4 class="pub-timeline-title">' + escape(publicationTitle(publication)) + '</h4><p class="pub-timeline-authors">' + authors + '</p>' + (summary ? '<p class="pub-timeline-summary">' + escape(summary) + '</p>' : '') + (link ? '<div class="pub-timeline-links"><a href="' + escape(link.url) + '" target="_blank" rel="noopener noreferrer">' + escape(displayText('publications.view_paper','View publication')) + '</a></div>' : '') + '</div></article></div>';
+      }).join('');
+      return '<section class="pub-year-group" data-year="' + escape(year) + '" aria-labelledby="publication-year-' + escape(year) + '"><div class="pub-year-heading reveal"><h3 class="pub-year-label" id="publication-year-' + escape(year) + '">' + escape(publicationYearLabel(year)) + '</h3><p class="pub-year-count">' + escape(publicationCountLabel(papers.length)) + '</p></div><div class="pub-year-branches">' + branches + '</div></section>';
+    }).join('');
+    filterPublicationTimeline(false);
+  }
+  function filterPublicationTimeline(replay = true) {
+    const section = $('#publication-timeline-section');
+    if (!section || section.hidden) return;
+    let count = 0;
+    section.querySelectorAll('[data-timeline-year]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.timelineYear === selectedTimelineYear)));
+    section.querySelectorAll('.pub-year-group').forEach(group => {
+      group.hidden = !!selectedTimelineYear && group.dataset.year !== selectedTimelineYear;
+      if (!group.hidden) count += group.querySelectorAll('.pub-timeline-card').length;
+    });
+    const status = $('#publication-timeline-status');
+    if (status) status.textContent = (selectedTimelineYear ? publicationYearLabel(selectedTimelineYear) : displayText('publications.all_years','All years')) + ' · ' + publicationCountLabel(count);
+    if (replay && currentPage() === 'publications' && !loading) {
+      configureViewMotion();
+      replayReveals($('#publications'),'.pub-year-heading, .pub-branch');
+    }
+  }
   function renderPublications() {
-    const publications = list(state.publications.items).filter(record);
+    const cmsPublications = list(state.publications.items).filter(record);
+    const publications = publicationsByYear(cmsPublications);
+    cancelRevealReplay($('#publications'));
+    renderPublicationTimeline(publications);
     $('#publication-list').innerHTML = publications.map(publication => {
-      const doi = publicationDOI(publication);
+      const link = publicationLink(publication);
       const authors = escape(publication.authors).replace(/A\. Byeon/g,'<strong>A. Byeon</strong>');
-      const image = safeURL(publication.image,true);
-      const imageDescription = text(publication.image_alt).trim() || text(publication.title);
-      const thumbnail = image ? '<button type="button" class="figure-open publication-image" data-title="' + escape(imageDescription) + '" aria-label="' + escape(displayText('common.enlarge_label','Enlarge') + ': ' + imageDescription) + '"><img src="' + escape(image) + '" alt="' + escape(imageDescription) + '" loading="lazy" decoding="async"></button>' : '';
-      return '<article class="publication-item' + (image ? ' has-image' : '') + '" data-year="' + escape(publication.year) + '"><p class="pub-year">' + escape(publication.year) + '</p>' + thumbnail + '<div class="pub-body"><h2>' + escape(publication.title) + '</h2><p class="pub-authors">' + authors + '</p><p class="pub-journal">' + escape(publicationCitation(publication)) + '</p>' + (doi ? '<a class="doi-link" href="' + escape(doi.url) + '" target="_blank" rel="noopener noreferrer">DOI: ' + escape(doi.label) + '</a>' : '') + '</div></article>';
+      const thumbnail = publicationThumbnail(publication,'publication-image');
+      const year = publicationYearKey(publication);
+      const searchText = ['title','authors','journal','doi','url','summary'].map(key => text(publication[key])).join(' ');
+      return '<article class="publication-item' + (thumbnail ? ' has-image' : '') + '" data-year="' + escape(year) + '" data-search="' + escape(searchText) + '"><p class="pub-year">' + escape(publicationYearLabel(year)) + '</p>' + thumbnail + '<div class="pub-body"><h3 class="pub-title">' + escape(publicationTitle(publication)) + '</h3><p class="pub-authors">' + authors + '</p><p class="pub-journal">' + escape(publicationCitation(publication)) + '</p>' + (link ? '<a class="doi-link" href="' + escape(link.url) + '" target="_blank" rel="noopener noreferrer">' + escape(link.label) + '</a>' : '') + '</div></article>';
     }).join('');
     const previousYear = $('#publication-year').value;
-    const years = [...new Set(publications.map(publication => text(publication.year)).filter(Boolean))].sort((a,b) => Number(b) - Number(a));
-    $('#publication-year').innerHTML = '<option value="">' + escape(displayText('publications.all_years','All years')) + '</option>' + years.map(year => '<option value="' + escape(year) + '">' + escape(year) + '</option>').join('');
+    const years = [...new Set(publications.map(publicationYearKey))];
+    $('#publication-year').innerHTML = '<option value="">' + escape(displayText('publications.all_years','All years')) + '</option>' + years.map(year => '<option value="' + escape(year) + '">' + escape(publicationYearLabel(year)) + '</option>').join('');
     if (years.includes(previousYear)) $('#publication-year').value = previousYear;
-    const first = publications[0];
+    // Homepage feature follows the CMS list, independently of the year-sorted archive.
+    const first = cmsPublications[0];
     $('#home-publication-section').hidden = !first;
     if (first) {
-      const doi = publicationDOI(first);
-      $('#home-publication').innerHTML = '<article class="home-pub reveal"><p class="pub-year-large">' + escape(first.year) + '</p><div><h3>' + escape(first.title) + '</h3><p>' + escape(publicationCitation(first)) + '</p>' + (doi ? '<a class="text-link" href="' + escape(doi.url) + '" target="_blank" rel="noopener noreferrer">' + escape(displayText('home.read_publication','Read publication')) + '</a>' : '') + '</div></article>';
+      const link = publicationLink(first);
+      $('#home-publication').innerHTML = '<article class="home-pub reveal"><p class="pub-year-large">' + escape(publicationYearLabel(publicationYearKey(first))) + '</p><div><h3>' + escape(publicationTitle(first)) + '</h3><p>' + escape(publicationCitation(first)) + '</p>' + (link ? '<a class="text-link" href="' + escape(link.url) + '" target="_blank" rel="noopener noreferrer">' + escape(displayText('home.read_publication','Read publication')) + '</a>' : '') + '</div></article>';
     } else $('#home-publication').replaceChildren();
     filterPublications();
   }
@@ -339,11 +503,11 @@
     const year = $('#publication-year').value;
     let count = 0;
     $$('.publication-item').forEach(item => {
-      const matches = (!needle || item.textContent.toLocaleLowerCase().includes(needle)) && (!year || item.dataset.year === year);
+      const matches = (!needle || (item.dataset.search || item.textContent).toLocaleLowerCase().includes(needle)) && (!year || item.dataset.year === year);
       item.hidden = !matches;
       if (matches) count++;
     });
-    $('#publication-count').textContent = count + ' ' + (count === 1 ? displayText('common.publications_singular','publication') : displayText('common.publications_plural','publications'));
+    $('#publication-count').textContent = publicationCountLabel(count);
     $('#publication-empty').hidden = count > 0;
   }
   function currentPage() {
@@ -361,7 +525,10 @@
   }
   function route(focusHeading) {
     const page = currentPage();
-    for (const view of views) view.hidden = view.id !== page;
+    for (const view of views) {
+      view.hidden = view.id !== page;
+      if (view.hidden) cancelRevealReplay(view);
+    }
     nav.querySelectorAll('a').forEach(anchor => {
       if (anchor.getAttribute('href') === '#' + page) anchor.setAttribute('aria-current','page');
       else anchor.removeAttribute('aria-current');
@@ -373,7 +540,10 @@
     if (focusHeading) active.querySelector('h1')?.focus({preventScroll:true});
     if (page === 'home' && state.lab && !loading) playHeroIntro();
     else if (page !== 'home') stopHeroIntro();
-    requestAnimationFrame(() => revealIn(active));
+    const needsContent = page === 'professor' || page === 'publications';
+    if (!needsContent || (!loading && state[page])) {
+      requestAnimationFrame(() => { if (currentPage() === page) enterViewMotion(page); });
+    }
   }
   function closeDialog() {
     const dialog = $('#figure-dialog');
@@ -439,7 +609,7 @@
       if (state.professor) renderProfessor();
       if (state.research) renderResearch();
       if (state.publications) renderPublications();
-      revealIn(document.getElementById(currentPage()));
+      if (currentPage() !== 'professor' && currentPage() !== 'publications') revealIn(document.getElementById(currentPage()));
     } catch (error) {
       failed.push('display');
       console.error('Laboratory content could not be displayed.',error);
@@ -456,6 +626,7 @@
     $('#reload-data').disabled = false;
     loading = false;
     if (currentPage() === 'home') playHeroIntro();
+    enterViewMotion(currentPage());
   }
   menu.addEventListener('click',() => {
     const open = !nav.classList.contains('is-open');
@@ -522,12 +693,32 @@
       figure.remove();
       return;
     }
+    if (figure?.classList.contains('pub-timeline-image')) {
+      figure.closest('.pub-timeline-card')?.classList.remove('has-image');
+      figure.remove();
+      return;
+    }
     if (figure) { figure.disabled = true; figure.setAttribute('aria-label','Image unavailable: ' + image.alt); }
   },true);
   $$('[data-member-filter]').forEach(button => button.addEventListener('click',() => { selectedGroup = button.dataset.memberFilter; filterMembers(); }));
   $('#publication-query').addEventListener('input',filterPublications);
   $('#publication-year').addEventListener('change',filterPublications);
   $('#publication-reset').addEventListener('click',() => { $('#publication-query').value = ''; $('#publication-year').value = ''; filterPublications(); $('#publication-query').focus(); });
+  $('#publication-timeline-years')?.addEventListener('click',event => {
+    const button = event.target.closest('[data-timeline-year]');
+    if (!button || !event.currentTarget.contains(button)) return;
+    selectedTimelineYear = button.dataset.timelineYear || '';
+    filterPublicationTimeline();
+  });
+  $('#publication-list-jump')?.addEventListener('click',() => {
+    $('#publication-query').value = '';
+    $('#publication-year').value = '';
+    filterPublications();
+    const heading = $('#publication-archive-title');
+    if (!heading) return;
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start',behavior:reducedMotion.matches || state.display?.theme?.animations === false ? 'auto' : 'smooth'});
+  });
   $('#dialog-close').addEventListener('click',closeDialog);
   $('#figure-dialog').addEventListener('click',event => {
     const dialog = $('#figure-dialog');
@@ -544,9 +735,16 @@
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change',() => {
     if (reducedMotion.matches) { observer?.disconnect(); $$('.reveal-ready').forEach(element => element.classList.add('is-visible')); }
     configureHero();
+    configureViewMotion();
     if (!reducedMotion.matches && currentPage() === 'home' && !loading) playHeroIntro();
+    if (!reducedMotion.matches && !loading && ['professor','publications'].includes(currentPage())) enterViewMotion(currentPage());
   });
-  document.addEventListener('visibilitychange',() => { if (document.hidden) stopHeroIntro(); });
+  document.addEventListener('visibilitychange',() => {
+    if (document.hidden) {
+      stopHeroIntro();
+      views.forEach(cancelRevealReplay);
+    }
+  });
   $('#copyright-year').textContent = new Date().getFullYear();
   route(false);
   document.body.classList.add('has-js');

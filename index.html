@@ -11,8 +11,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://cbnu-energy-materials-lab.github.io/">
 <link rel="icon" id="site-icon" href="assets/images/eml-logo.png">
-<link rel="stylesheet" href="assets/site.css?v=20261203-hero1">
-<script src="assets/site.js?v=20261203-hero1" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=20261203-pubs1">
+<script src="assets/site.js?v=20261203-pubs1" defer></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -33,7 +33,7 @@
 <main id="main">
 <section class="view" id="home" aria-labelledby="home-title">
   <div class="hero hero-cover" id="home-hero">
-    <div class="hero-backdrop" aria-hidden="true"><img id="hero-background-image" src="assets/images/hero-lab-background.png" alt="" width="2048" height="580" fetchpriority="high" decoding="async"></div>
+    <div class="hero-backdrop" aria-hidden="true"><img id="hero-background-image" src="assets/images/hero-lab-background-hq.png" alt="" width="1942" height="809" fetchpriority="high" decoding="async"></div>
     <div class="hero-gradient" aria-hidden="true"></div>
     <div class="wrap hero-inner">
       <div class="hero-copy">
@@ -64,20 +64,22 @@
   <div class="join-band"><div class="wrap join-inner"><div><h2 data-text="contact.recruitment.title">Join our laboratory.</h2><p data-text="contact.recruitment.description"></p></div><a class="button light" href="#contact" data-text="display.home.contact_link">Get in touch</a></div></div>
 </section>
 <section class="view" id="professor" aria-labelledby="professor-title">
-  <div class="page-top"><div class="wrap"><p class="eyebrow" data-text="display.professor.eyebrow">Principal investigator</p><h1 id="professor-title" tabindex="-1" data-text="professor.section_title">Professor</h1><p class="lead" lang="ko" data-text="professor.section_subtitle_ko">연구실 지도교수</p></div></div>
+  <div class="page-top"><div class="wrap profile-reveal reveal" style="--profile-delay:0ms"><p class="eyebrow" data-text="display.professor.eyebrow">Principal investigator</p><h1 id="professor-title" tabindex="-1" data-text="professor.section_title">Professor</h1><p class="lead" lang="ko" data-text="professor.section_subtitle_ko">연구실 지도교수</p></div></div>
   <div class="wrap page-main professor-layout">
-    <aside class="professor-sidebar reveal">
-      <div id="professor-photo"></div>
-      <p class="eyebrow"><span data-text="professor.title"></span> <span lang="ko" data-text="professor.title_ko"></span></p><h2 data-text="professor.name"></h2><p class="ko-name" lang="ko" data-text="professor.name_ko"></p>
-      <p class="side-detail"><span data-text="professor.department"></span><br><span data-text="professor.university"></span></p>
-      <a class="email-link" data-email="professor.email" data-text="professor.email"></a>
-      <a class="professor-phone" data-phone="professor.phone"></a>
-      <a class="button secondary" data-href="professor.scholar_url" data-text="display.professor.scholar_button" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+    <aside class="professor-sidebar">
+      <div id="professor-photo" class="profile-photo profile-reveal reveal" style="--profile-delay:80ms"></div>
+      <div class="professor-identity profile-reveal reveal" style="--profile-delay:180ms">
+        <p class="eyebrow"><span data-text="professor.title"></span> <span lang="ko" data-text="professor.title_ko"></span></p><h2 data-text="professor.name"></h2><p class="ko-name" lang="ko" data-text="professor.name_ko"></p>
+        <p class="side-detail"><span data-text="professor.department"></span><br><span data-text="professor.university"></span></p>
+        <a class="email-link" data-email="professor.email" data-text="professor.email"></a>
+        <a class="professor-phone" data-phone="professor.phone"></a>
+        <a class="button secondary" data-href="professor.scholar_url" data-text="display.professor.scholar_button" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+      </div>
     </aside>
-    <div class="professor-body"><p class="professor-about reveal" data-text="professor.intro"></p>
-      <div class="cv-block reveal"><h2 data-text="display.professor.career_title">Appointments</h2><div id="professor-career"></div></div>
-      <div class="cv-block reveal"><h2 data-text="display.professor.education_title">Education</h2><div id="professor-education"></div></div>
-      <div class="cv-block reveal"><h2 data-text="display.professor.interests_title">Research interests</h2><div class="professor-topics" id="professor-topics"></div></div>
+    <div class="professor-body"><p class="professor-about profile-reveal reveal" style="--profile-delay:140ms" data-text="professor.intro"></p>
+      <div class="cv-block profile-reveal reveal" style="--profile-delay:240ms"><h2 data-text="display.professor.career_title">Appointments</h2><div id="professor-career"></div></div>
+      <div class="cv-block profile-reveal reveal" style="--profile-delay:100ms"><h2 data-text="display.professor.education_title">Education</h2><div id="professor-education"></div></div>
+      <div class="cv-block profile-reveal reveal" style="--profile-delay:200ms"><h2 data-text="display.professor.interests_title">Research interests</h2><div class="professor-topics" id="professor-topics"></div></div>
     </div>
   </div>
 </section>
@@ -102,15 +104,27 @@
 </section>
 <section class="view" id="publications" aria-labelledby="publications-title">
   <div class="page-top"><div class="wrap page-top-row"><div><p class="eyebrow" data-text="display.publications.eyebrow">Research publications</p><h1 id="publications-title" tabindex="-1" data-text="publications.title">Selected Publications</h1><p class="page-subtitle-ko" lang="ko" data-text="publications.subtitle_ko" data-hide-empty></p><p class="lead" data-text="publications.intro"></p></div><a class="button secondary" data-href="publications.scholar_url" data-text="publications.scholar_label" target="_blank" rel="noopener noreferrer">Google Scholar</a></div></div>
-  <div class="wrap page-main">
-    <div class="pub-controls js-only">
+  <div class="wrap page-main publication-page">
+    <section class="publication-journey" id="publication-timeline-section" aria-labelledby="publication-timeline-title" hidden>
+      <div class="publication-journey-head">
+        <div><p class="eyebrow" data-text="display.publications.timeline_eyebrow">By year</p><h2 id="publication-timeline-title" data-text="display.publications.timeline_title">Publication timeline</h2><p class="lead" id="publication-timeline-intro" data-text="display.publications.timeline_intro">Explore our publications through the years.</p></div>
+        <button type="button" class="text-link pub-list-jump" id="publication-list-jump" data-text="display.publications.list_jump">View all publications</button>
+      </div>
+      <div class="publication-year-nav js-only" id="publication-timeline-years" role="group" aria-label="Publication timeline years"></div>
+      <p class="sr-only" id="publication-timeline-status" aria-live="polite" aria-atomic="true"></p>
+      <div class="publication-tree" id="publication-timeline"></div>
+    </section>
+    <section class="publication-archive" id="publication-archive" aria-labelledby="publication-archive-title">
+      <div class="publication-archive-head"><p class="eyebrow" data-text="display.publications.archive_eyebrow">Complete list</p><h2 id="publication-archive-title" tabindex="-1" data-text="display.publications.archive_title">All publications</h2><p class="lead" data-text="display.publications.archive_intro">Browse the publications added to this website.</p></div>
+      <div class="pub-controls js-only">
       <div class="search-control"><label class="control-label" for="publication-query" data-text="display.publications.search_label">Search publications</label><input id="publication-query" class="search-input" type="search" placeholder="Title, author, journal or DOI" data-placeholder="display.publications.search_placeholder" autocomplete="off"></div>
       <div><label class="control-label" for="publication-year" data-text="display.publications.year_label">Year</label><select class="year-select" id="publication-year"><option value="">All years</option></select></div>
       <button class="reset-button" id="publication-reset" type="button" data-text="display.publications.reset_button">Reset</button>
-    </div>
-    <p class="pub-status" id="publication-count" aria-live="polite"></p>
-    <div id="publication-list"></div>
-    <div id="publication-empty" class="empty-state" hidden><h2 data-text="display.publications.empty_title">No matching publications</h2><p data-text="display.publications.empty_message">Try another keyword or select “All years”.</p></div>
+      </div>
+      <p class="pub-status" id="publication-count" aria-live="polite"></p>
+      <div id="publication-list"></div>
+      <div id="publication-empty" class="empty-state" hidden><h3 data-text="display.publications.empty_title">No matching publications</h3><p data-text="display.publications.empty_message">Try another keyword or select “All years”.</p></div>
+    </section>
   </div>
 </section>
 <section class="view" id="contact" aria-labelledby="contact-title">

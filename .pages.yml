@@ -267,9 +267,14 @@ content:
     operations:
       delete: false
     fields:
+      - name: timeline_enabled
+        label: 연도별 타임라인 표시
+        type: boolean
+        default: true
+        description: 저장된 출판 연도로 논문을 묶고 최신 연도부터 보여 줍니다. 끄면 아래 전체 논문 목록만 표시됩니다.
       - name: items
         label: 논문 목록
-        description: 홈페이지에 표시할 순서대로 정렬하세요. 맨 위 논문이 홈 화면에 소개됩니다.
+        description: 위쪽 타임라인은 최신 연도부터 자동으로 묶이며, 같은 연도 안에서는 이 목록의 순서를 따릅니다. 목록 맨 위 논문은 홈 화면에도 소개됩니다.
         type: object
         list:
           collapsible:
@@ -279,9 +284,18 @@ content:
           - name: title
             label: 논문 제목
             type: string
+          - name: show_in_timeline
+            label: 위쪽 타임라인에 표시
+            type: boolean
+            default: true
+            description: 끄면 위쪽 연도별 타임라인에서만 제외됩니다. 아래 전체 논문 목록에는 계속 표시됩니다.
+          - name: summary
+            label: 타임라인 요약
+            type: text
+            description: 위쪽 타임라인에 보여 줄 핵심 내용을 1–2문장으로 입력하세요. 비워 두어도 됩니다.
           - name: image
             label: 논문 대표 이미지
-            description: 논문 그림이나 그래픽 초록을 선택하세요. 홈페이지에서 클릭하면 크게 볼 수 있습니다. 이미지가 없으면 비워 두세요.
+            description: 논문 그림이나 그래픽 초록을 업로드하면 위쪽 타임라인과 아래 전체 논문 목록에 함께 표시됩니다. 클릭하면 크게 볼 수 있으며, 이미지가 없으면 비워 두세요.
             type: image
             options:
               media: images
@@ -299,6 +313,7 @@ content:
           - name: year
             label: 출판 연도
             type: number
+            description: 2026처럼 네 자리 숫자로 입력하세요. 이 연도를 기준으로 타임라인이 자동으로 묶입니다.
           - name: volume
             label: 권 (Volume)
             type: string
@@ -314,6 +329,10 @@ content:
             label: DOI
             description: "예: 10.1016/j.jcou.2024.102833 — 논문 링크가 자동으로 만들어집니다."
             type: string
+          - name: url
+            label: 논문 웹주소
+            type: string
+            description: 논문 페이지의 전체 주소(https://로 시작)를 입력하세요. DOI를 입력한 경우에는 이 칸을 비워 두어도 됩니다.
       - name: title
         label: 페이지 제목
         type: string
@@ -546,8 +565,8 @@ content:
       - name: background_image
         label: 표지 배경 이미지
         type: image
-        default: /assets/images/hero-lab-background.png
-        description: 홈 첫 화면 뒤에 깔릴 이미지를 선택하세요. 비워 두면 기본 배경 이미지를 사용합니다.
+        default: /assets/images/hero-lab-background-hq.png
+        description: 홈 첫 화면 뒤에 깔릴 이미지를 선택하세요. 비워 두면 기본 배경 이미지를 사용합니다. 가로 대 세로 비율 약 2.4대 1을 권장하며, 화면 크기에 따라 가장자리가 일부 잘릴 수 있습니다.
         options:
           media: images
       - name: motion
@@ -629,6 +648,11 @@ content:
       label: 교수 소개 문구
       type: object
       fields:
+      - name: motion
+        label: 교수 소개 등장 효과
+        type: boolean
+        default: true
+        description: 사진, 소개글, 경력, 학력이 차례로 나타납니다. 전체 '등장 애니메이션 사용'을 끄면 이 효과도 꺼집니다.
       - name: eyebrow
         label: 페이지 위 작은 제목
         type: string
@@ -686,9 +710,50 @@ content:
       label: 논문 페이지 문구
       type: object
       fields:
+      - name: timeline_motion
+        label: 타임라인 등장 효과
+        type: boolean
+        default: true
+        description: 연도와 논문 카드가 화면에 들어오면 차례로 나타납니다. 전체 '등장 애니메이션 사용'을 끄면 이 효과도 꺼집니다.
       - name: eyebrow
         label: 페이지 위 작은 제목
         type: string
+      - name: timeline_eyebrow
+        label: 타임라인 위 작은 제목
+        type: string
+        default: By year
+      - name: timeline_title
+        label: 타임라인 제목
+        type: string
+        default: Publication timeline
+      - name: timeline_intro
+        label: 타임라인 소개글
+        type: text
+        default: Explore our publications through the years.
+      - name: archive_eyebrow
+        label: 전체 논문 목록 위 작은 제목
+        type: string
+        default: Complete list
+      - name: archive_title
+        label: 전체 논문 목록 제목
+        type: string
+        default: All publications
+      - name: archive_intro
+        label: 전체 논문 목록 소개글
+        type: text
+        default: Browse the publications added to this website.
+      - name: list_jump
+        label: 전체 논문 목록 이동 버튼
+        type: string
+        default: View all publications
+      - name: view_paper
+        label: 논문 보기 링크
+        type: string
+        default: View publication
+      - name: no_year
+        label: 출판 연도가 없을 때 제목
+        type: string
+        default: Year not specified
       - name: search_label
         label: 검색창 제목
         type: string
