@@ -1,29 +1,32 @@
 {
   "lab": {
-    "name": "Energy Materials Laboratory",
-    "name_ko": "에너지소재 연구실",
+    "logo": "/assets/images/university.png",
+    "brand_logo": "/assets/images/eml.png",
+    "favicon": "/assets/images/eml-1.png",
+    "hero_image": "/assets/images/eml-2.png",
+    "name": "Energy Materials Lab",
+    "name_ko": " 나노화공소재연구실",
     "short_name": "EML",
     "university": "Chungbuk National University",
     "university_ko": "충북대학교",
     "department": "Department of Chemical Engineering",
     "department_ko": "화학공학과",
+    "home_headline": [
+      "Energy",
+      "Materials",
+      "Lab"
+    ],
     "tagline": "Materials for energy storage and conversion.",
     "tagline_ko": "에너지 저장과 전환을 위한 소재 연구",
+    "hero_caption": "Structure · Chemistry · Energy",
+    "home_intro_title": "At the intersection of materials and electrochemistry.",
     "intro": "We study electrode materials and electrocatalysts for energy storage and conversion at Chungbuk National University. Our research spans lithium-ion batteries, carbon materials, hydrogen peroxide electrosynthesis, and water splitting.",
     "intro_ko": "충북대학교 화학공학과 에너지소재 연구실은 이차전지 전극 소재와 전기화학 촉매를 연구합니다.",
     "research_label": "Explore our research",
     "members_label": "Meet our people",
-    "original_site": "https://sites.google.com/view/aybyeonlab/home",
-    "logo": "/assets/images/university.png",
-    "home_headline": [
-      "Energy",
-      "Materials",
-      "Laboratory."
-    ],
-    "home_intro_title": "At the intersection of materials and electrochemistry.",
     "people_title": "Different perspectives. Shared curiosity.",
     "people_description": "Meet the researchers and students exploring energy materials together.",
-    "hero_caption": "Structure · Chemistry · Energy"
+    "original_site": "https://sites.google.com/view/aybyeonlab/home"
   },
   "contact": {
     "title": "Contact",
@@ -39,6 +42,7 @@
     "postal_code": "28644",
     "address_en": "Department of Chemical Engineering, E8-10, Room 705, Chungbuk National University, 1 Chungdae-ro, Seowon-gu, Cheongju, Chungbuk 28644, Republic of Korea",
     "address_ko": "충북 청주시 서원구 충대로 1, 충북대학교 공과대학 화학공학과 E8-10동 705호",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=Chungbuk%20National%20University%20E8-10%20Cheongju",
     "recruitment": {
       "title": "Join our laboratory",
       "title_ko": "함께 연구할 학생과 연구원을 기다립니다",
@@ -46,7 +50,6 @@
       "description_ko": "이차전지 소재와 전기화학 촉매 연구에 관심 있는 학부생, 대학원생, 박사후연구원의 문의를 환영합니다.",
       "contact_label": "Contact the lab",
       "email": "aybyeon@cbnu.ac.kr"
-    },
-    "map_url": "https://www.google.com/maps/search/?api=1&query=Chungbuk%20National%20University%20E8-10%20Cheongju"
+    }
   }
 }
