@@ -533,6 +533,48 @@ content:
         type: boolean
         default: true
         description: '켬: 화면에 들어올 때 부드럽게 나타납니다. 끔: 내용을 바로 표시합니다.'
+    - name: hero
+      label: 홈 표지 · 배경 · 모션
+      description: 홈 첫 화면의 배경과 나타나는 효과를 바꿉니다. 설정을 비워 두면 기본 표지를 사용합니다.
+      type: object
+      fields:
+      - name: cover_enabled
+        label: 큰 배경 표지 사용
+        type: boolean
+        default: true
+        description: 켜면 홈 첫 화면 전체를 배경 이미지로 채웁니다. 끄면 기존의 글과 그림이 나란한 화면을 사용합니다.
+      - name: background_image
+        label: 표지 배경 이미지
+        type: image
+        default: /assets/images/hero-lab-background.png
+        description: 홈 첫 화면 뒤에 깔릴 이미지를 선택하세요. 비워 두면 기본 배경 이미지를 사용합니다.
+        options:
+          media: images
+      - name: motion
+        label: 표지 등장 효과 사용
+        type: boolean
+        default: true
+        description: 글이 부드럽게 나타나고 배경에 빛이 지나가는 효과입니다. 위의 '등장 애니메이션 사용'을 끄면 이 효과도 꺼집니다.
+      - name: show_visual
+        label: 표지 오른쪽 이미지 표시
+        type: boolean
+        default: false
+        description: "'홈페이지 · 연락처'에서 설정한 '홈 화면 대표 이미지'를 큰 배경 표지 위에 함께 보여 줍니다. 기존의 나란한 화면에는 영향을 주지 않습니다."
+      - name: duration
+        label: 나타나는 시간 (밀리초)
+        type: number
+        default: 760
+        description: 500–1400 사이의 숫자를 입력하세요. 숫자가 클수록 천천히 나타납니다. 기본값 760은 0.76초입니다.
+      - name: stagger
+        label: 차례로 나타나는 간격 (밀리초)
+        type: number
+        default: 130
+        description: 각 항목이 차례로 나타나는 간격입니다. 70–250 사이의 숫자를 입력하세요. 기본값 130은 0.13초입니다.
+      - name: overlay_opacity
+        label: 배경을 어둡게 하는 정도 (%)
+        type: number
+        default: 90
+        description: 60–98 사이의 숫자를 입력하세요. 숫자가 클수록 배경이 어두워져 글씨가 더 또렷해집니다. 기본값은 90입니다.
     - name: navigation
       label: 상단 메뉴 이름
       type: object

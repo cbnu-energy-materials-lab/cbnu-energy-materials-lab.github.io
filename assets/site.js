@@ -16,6 +16,7 @@
   const initialPlaceholder = new WeakMap();
   const defaultBrandLogo = '/assets/images/eml-logo.png';
   const defaultHeroImage = 'assets/lattice.svg';
+  const defaultHeroBackground = '/assets/images/hero-lab-background.png';
   const groups = [
     ['postdoc','Postdoctoral Researchers'],
     ['phd','Doctor Course'],
@@ -29,6 +30,8 @@
   let selectedGroup = 'all';
   let loading = false;
   let figureTrigger = null;
+  let heroFrame = 0;
+  let heroPendingTimeout = 0;
   if ('IntersectionObserver' in window && !reducedMotion.matches) {
     try {
       observer = new IntersectionObserver(entries => {
@@ -87,6 +90,56 @@
     const number = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
     return Number.isFinite(number) ? Math.min(max,Math.max(min,number)) : fallback;
   }
+  function heroSettings() {
+    return record(state.display?.hero) ? state.display.hero : {};
+  }
+  function heroMotionEnabled() {
+    return !reducedMotion.matches && state.display?.theme?.animations !== false && heroSettings().motion !== false;
+  }
+  function stopHeroIntro() {
+    cancelAnimationFrame(heroFrame);
+    clearTimeout(heroPendingTimeout);
+    const hero = $('#home-hero');
+    if (!hero) return;
+    hero.classList.remove('is-intro-pending','is-intro-playing');
+    hero.classList.add('is-intro-static');
+  }
+  function configureHero() {
+    const hero = $('#home-hero');
+    if (!hero) return;
+    const settings = heroSettings();
+    hero.classList.toggle('hero-cover',settings.cover_enabled !== false);
+    hero.classList.toggle('hero-show-visual',settings.show_visual === true);
+    hero.dataset.heroMotion = String(heroMotionEnabled());
+    hero.style.setProperty('--hero-duration',boundedNumber(settings.duration,500,1400,760) + 'ms');
+    hero.style.setProperty('--hero-overlay-opacity',String(boundedNumber(settings.overlay_opacity,60,98,90) / 100));
+    const background = $('#hero-background-image');
+    const source = safeURL(settings.background_image,true) || safeURL(defaultHeroBackground,true);
+    if (background && source && background.src !== source) {
+      background.hidden = false;
+      hero.classList.remove('hero-background-unavailable');
+      background.src = source;
+    }
+    if (!heroMotionEnabled()) stopHeroIntro();
+  }
+  function playHeroIntro() {
+    stopHeroIntro();
+    const hero = $('#home-hero');
+    if (!hero || currentPage() !== 'home' || !heroMotionEnabled() || document.hidden) return;
+    const stagger = boundedNumber(heroSettings().stagger,70,250,130);
+    Array.from(hero.querySelectorAll('.hero-step')).filter(element => !element.hidden).forEach((element,index) => {
+      element.style.setProperty('--hero-delay',(100 + Math.min(index,12) * stagger) + 'ms');
+    });
+    hero.classList.remove('is-intro-static');
+    hero.classList.add('is-intro-pending');
+    heroFrame = requestAnimationFrame(() => {
+      heroFrame = requestAnimationFrame(() => {
+        if (currentPage() !== 'home' || !heroMotionEnabled() || document.hidden) { stopHeroIntro(); return; }
+        hero.classList.remove('is-intro-pending');
+        hero.classList.add('is-intro-playing');
+      });
+    });
+  }
   function applyAppearance() {
     const theme = record(state.display?.theme) ? state.display.theme : {};
     const root = document.documentElement;
@@ -98,6 +151,7 @@
     root.style.setProperty('--logo-size',boundedNumber(theme.logo_size,40,84,64) + 'px');
     root.style.fontSize = boundedNumber(theme.font_size,16,20,16) + 'px';
     root.dataset.animations = String(theme.animations !== false);
+    configureHero();
     if (theme.animations === false) {
       observer?.disconnect();
       $$('.reveal-ready').forEach(element => element.classList.add('is-visible'));
@@ -147,7 +201,7 @@
     if (state.lab) {
       const lines = list(state.lab.home_headline).map(text).filter(line => line.trim());
       const headline = lines.length ? lines : [text(state.lab.name)];
-      $('#home-title').innerHTML = headline.map((line,index) => index === headline.length - 1 ? '<span>' + escape(line) + '</span>' : escape(line)).join('<br>');
+      $('#home-title').innerHTML = headline.map((line,index) => '<span class="hero-line"><span class="hero-step' + (index === headline.length - 1 ? ' hero-accent' : '') + '">' + escape(line) + '</span></span>').join('\n');
       const logo = safeURL(state.lab.logo,true);
       $('#university-logo').hidden = !logo;
       if (logo) $('#university-logo').src = logo;
@@ -317,6 +371,8 @@
     window.scrollTo(0,0);
     const active = document.getElementById(page);
     if (focusHeading) active.querySelector('h1')?.focus({preventScroll:true});
+    if (page === 'home' && state.lab && !loading) playHeroIntro();
+    else if (page !== 'home') stopHeroIntro();
     requestAnimationFrame(() => revealIn(active));
   }
   function closeDialog() {
@@ -399,6 +455,7 @@
     $('#main').setAttribute('aria-busy','false');
     $('#reload-data').disabled = false;
     loading = false;
+    if (currentPage() === 'home') playHeroIntro();
   }
   menu.addEventListener('click',() => {
     const open = !nav.classList.contains('is-open');
@@ -433,6 +490,15 @@
   document.addEventListener('error',event => {
     const image = event.target;
     if (!(image instanceof HTMLImageElement)) return;
+    if (image.id === 'hero-background-image') {
+      const fallback = safeURL(defaultHeroBackground,true);
+      if (image.src !== fallback) image.src = fallback;
+      else {
+        image.hidden = true;
+        $('#home-hero')?.classList.add('hero-background-unavailable');
+      }
+      return;
+    }
     if (image.id === 'brand-logo') {
       const fallback = safeURL(defaultBrandLogo,true);
       if (image.src !== fallback) image.src = fallback;
@@ -477,9 +543,17 @@
   window.addEventListener('hashchange',() => route(true));
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change',() => {
     if (reducedMotion.matches) { observer?.disconnect(); $$('.reveal-ready').forEach(element => element.classList.add('is-visible')); }
+    configureHero();
+    if (!reducedMotion.matches && currentPage() === 'home' && !loading) playHeroIntro();
   });
+  document.addEventListener('visibilitychange',() => { if (document.hidden) stopHeroIntro(); });
   $('#copyright-year').textContent = new Date().getFullYear();
   route(false);
   document.body.classList.add('has-js');
+  if (currentPage() === 'home' && heroMotionEnabled()) {
+    $('#home-hero')?.classList.add('is-intro-pending');
+    // Always show the fallback content if the network is slow or content loading fails.
+    heroPendingTimeout = setTimeout(stopHeroIntro,1800);
+  }
   loadData();
 })();
