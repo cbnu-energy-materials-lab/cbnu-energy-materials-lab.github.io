@@ -10,13 +10,18 @@
   const views = $$('.view');
   const nav = $('#primary-nav');
   const menu = $('#menu-toggle');
-  const routeLabels = {home:'Home',professor:'Professor',members:'Members',research:'Research',publications:'Publications',contact:'Contact'};
+  const defaultRouteLabels = {home:'Home',professor:'Professor',members:'Members',research:'Research',publications:'Publications',contact:'Contact'};
+  const routeLabels = {...defaultRouteLabels};
+  const initialText = new WeakMap();
+  const initialPlaceholder = new WeakMap();
+  const defaultBrandLogo = '/assets/images/eml-logo.png';
+  const defaultHeroImage = 'assets/lattice.svg';
   const groups = [
-    ['postdoc','Postdoctoral Researchers','Postdoctoral Researcher'],
-    ['phd','Ph.D. Students','Ph.D. Student'],
-    ['masters','M.S. Students','M.S. Student'],
-    ['undergraduate','Undergraduate Researchers','Undergraduate Researcher'],
-    ['other','Researchers','Researcher']
+    ['postdoc','Postdoctoral Researchers'],
+    ['phd','Doctor Course'],
+    ['masters','Master Course'],
+    ['undergraduate','Undergraduate'],
+    ['other','Researchers']
   ];
   const knownGroups = new Set(groups.map(group => group[0]));
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,7 +42,7 @@
     } catch (_) { observer = null; }
   }
   function revealIn(container) {
-    if (!observer || reducedMotion.matches || !container) return;
+    if (!observer || reducedMotion.matches || state.display?.theme?.animations === false || !container) return;
     container.querySelectorAll('.reveal:not(.reveal-ready)').forEach(element => {
       if (!element.closest('[hidden]')) {
         element.classList.add('reveal-ready');
@@ -61,12 +66,63 @@
       ? 'mailto:' + encodeURIComponent(email).replace(/%40/g,'@') : '';
   }
   function valueAt(path) { return path.split('.').reduce((value,key) => value?.[key], state); }
+  function displayText(path,fallback) {
+    const value = valueAt('display.' + path);
+    return typeof value === 'string' && value.trim() ? value.trim() : fallback;
+  }
+  function memberGroupLabel(key) {
+    const value = state.memberGroupLabels?.[key];
+    return typeof value === 'string' && value.trim() ? value.trim() : groups.find(group => group[0] === key)?.[1] || 'Researchers';
+  }
+  function hexColor(value) {
+    const color = text(value).trim();
+    if (/^#[0-9a-f]{6}$/i.test(color)) return color;
+    if (/^#[0-9a-f]{3}$/i.test(color)) return '#' + color.slice(1).split('').map(digit => digit + digit).join('');
+    return '';
+  }
+  function blendColor(color,toward,amount) {
+    return '#' + [1,3,5].map(start => Math.round(parseInt(color.slice(start,start + 2),16) * (1 - amount) + toward * amount).toString(16).padStart(2,'0')).join('');
+  }
+  function boundedNumber(value,min,max,fallback) {
+    const number = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
+    return Number.isFinite(number) ? Math.min(max,Math.max(min,number)) : fallback;
+  }
+  function applyAppearance() {
+    const theme = record(state.display?.theme) ? state.display.theme : {};
+    const root = document.documentElement;
+    const accent = hexColor(theme.accent) || '#881743';
+    root.style.setProperty('--wine',accent);
+    root.style.setProperty('--wine-dark',blendColor(accent,0,.26));
+    root.style.setProperty('--wine-light',blendColor(accent,255,.93));
+    root.style.setProperty('--navy',hexColor(theme.hero_background) || '#142a36');
+    root.style.setProperty('--logo-size',boundedNumber(theme.logo_size,40,84,64) + 'px');
+    root.style.fontSize = boundedNumber(theme.font_size,16,20,16) + 'px';
+    root.dataset.animations = String(theme.animations !== false);
+    if (theme.animations === false) {
+      observer?.disconnect();
+      $$('.reveal-ready').forEach(element => element.classList.add('is-visible'));
+    }
+    const themeMeta = $('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.content = accent;
+    Object.keys(routeLabels).forEach(key => { routeLabels[key] = displayText('navigation.' + key,defaultRouteLabels[key]); });
+    menu.textContent = nav.classList.contains('is-open') ? displayText('common.close_button','Close') : displayText('common.menu_button','Menu');
+  }
   function populateFields() {
+    applyAppearance();
     $$('[data-text]').forEach(element => {
+      if (!initialText.has(element)) initialText.set(element,element.textContent);
       if (state[element.dataset.text.split('.')[0]]) {
-        element.textContent = text(valueAt(element.dataset.text));
+        const value = valueAt(element.dataset.text);
+        element.textContent = element.dataset.text.startsWith('display.')
+          ? typeof value === 'string' && value.trim() ? value : initialText.get(element)
+          : text(value);
         if (element.hasAttribute('data-hide-empty')) element.hidden = !element.textContent.trim();
       }
+    });
+    $$('[data-placeholder]').forEach(element => {
+      if (!initialPlaceholder.has(element)) initialPlaceholder.set(element,element.getAttribute('placeholder') || '');
+      const value = valueAt(element.dataset.placeholder);
+      element.setAttribute('placeholder',typeof value === 'string' && value.trim() ? value : initialPlaceholder.get(element));
     });
     $$('[data-href]').forEach(element => {
       if (!state[element.dataset.href.split('.')[0]]) return;
@@ -96,6 +152,23 @@
       $('#university-logo').hidden = !logo;
       if (logo) $('#university-logo').src = logo;
       $('#university-logo').alt = [state.lab.university,state.lab.university_ko].filter(Boolean).join(' — ');
+      const brandLogo = safeURL(state.lab.brand_logo,true) || safeURL(defaultBrandLogo,true);
+      const brandImage = $('#brand-logo');
+      if (brandImage) {
+        brandImage.hidden = false;
+        brandImage.src = brandLogo;
+        if ($('#brand-fallback')) $('#brand-fallback').hidden = true;
+      }
+      const favicon = $('#site-icon');
+      if (favicon) {
+        favicon.href = safeURL(state.lab.favicon,true) || brandLogo;
+        favicon.removeAttribute('type');
+      }
+      const heroImage = $('#hero-image');
+      if (heroImage) {
+        heroImage.hidden = false;
+        heroImage.src = safeURL(state.lab.hero_image,true) || safeURL(defaultHeroImage,true);
+      }
       $('.brand').setAttribute('aria-label',text(state.lab.name) + ' home');
       $('meta[name="description"]').content = text(state.lab.intro);
       $('meta[property="og:title"]').content = [state.lab.name,state.lab.university].filter(Boolean).join(' | ');
@@ -105,7 +178,8 @@
     updateTitle();
   }
   function placeholder(name) {
-    return '<div class="portrait placeholder" role="img" aria-label="Photo coming soon for ' + escape(name) + '"><svg viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="40" cy="26" r="13"/><path d="M15 70v-8a25 25 0 0 1 50 0v8"/></svg><small>Photo coming soon</small></div>';
+    const label = displayText('common.photo_placeholder','Photo coming soon');
+    return '<div class="portrait placeholder" role="img" aria-label="' + escape(label + ' — ' + text(name)) + '"><svg viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="40" cy="26" r="13"/><path d="M15 70v-8a25 25 0 0 1 50 0v8"/></svg><small>' + escape(label) + '</small></div>';
   }
   function portrait(person) {
     const src = safeURL(person.photo,true);
@@ -116,13 +190,18 @@
     const members = list(state.members).filter(record);
     const byGroup = new Map(groups.map(group => [group[0],[]]));
     members.forEach(person => byGroup.get(knownGroups.has(person.group) ? person.group : 'other').push(person));
-    $('#member-groups').innerHTML = groups.map(([key,heading,role]) => {
+    $$('[data-member-filter]').forEach(button => {
+      const key = button.dataset.memberFilter;
+      button.textContent = key === 'all' ? displayText('members.all_filter','All members') : memberGroupLabel(key);
+    });
+    $('#member-groups').innerHTML = groups.map(([key]) => {
       const people = byGroup.get(key);
       if (!people.length) return '';
-      return '<section class="member-group" data-group="' + key + '" aria-labelledby="group-' + key + '"><div class="group-heading"><h2 id="group-' + key + '">' + heading + '</h2><span>' + people.length + '</span></div>' + people.map(person => {
+      const label = escape(memberGroupLabel(key));
+      return '<section class="member-group" data-group="' + key + '" aria-labelledby="group-' + key + '"><div class="group-heading"><h2 id="group-' + key + '">' + label + '</h2><span>' + people.length + '</span></div>' + people.map(person => {
         const interests = list(person.research).map(text).filter(interest => interest.trim());
         const email = emailURL(person.email);
-        return '<article class="member-card reveal">' + portrait(person) + '<div class="member-info"><p class="member-role">' + role + '</p><h3 class="member-name">' + escape(person.name) + (person.koName ? '<span class="member-ko" lang="ko">' + escape(person.koName) + '</span>' : '') + '</h3>' + (interests.length ? '<p class="research-label">Research Interests</p><ul class="research-lines">' + interests.map(interest => '<li>' + escape(interest) + '</li>').join('') + '</ul>' : '') + (email ? '<a class="member-email" href="' + escape(email) + '">' + envelope + '<span>' + escape(person.email) + '</span></a>' : '') + '</div></article>';
+        return '<article class="member-card reveal">' + portrait(person) + '<div class="member-info"><p class="member-role">' + label + '</p><h3 class="member-name">' + escape(person.name) + (person.koName ? '<span class="member-ko" lang="ko">' + escape(person.koName) + '</span>' : '') + '</h3>' + (interests.length ? '<p class="research-label">' + escape(displayText('members.interests_label','Research Interests')) + '</p><ul class="research-lines">' + interests.map(interest => '<li>' + escape(interest) + '</li>').join('') + '</ul>' : '') + (email ? '<a class="member-email" href="' + escape(email) + '">' + envelope + '<span>' + escape(person.email) + '</span></a>' : '') + '</div></article>';
       }).join('') + '</section>';
     }).join('');
     const photographed = members.filter(person => safeURL(person.photo,true));
@@ -139,7 +218,7 @@
       group.hidden = selectedGroup !== 'all' && group.dataset.group !== selectedGroup;
       if (!group.hidden) count += group.querySelectorAll('.member-card').length;
     });
-    $('#member-count').textContent = count + (count === 1 ? ' member' : ' members');
+    $('#member-count').textContent = count + ' ' + (count === 1 ? displayText('common.members_singular','member') : displayText('common.members_plural','members'));
     $('#members-empty').hidden = count !== 0;
     revealIn($('#members'));
   }
@@ -165,7 +244,7 @@
     $('#research-areas').innerHTML = areas.map(area => '<article class="research-area reveal"><h2>' + escape(area.title) + '</h2><p class="subtitle-ko" lang="ko">' + escape(area.title_ko) + '</p><p>' + escape(area.description) + '</p><ul>' + list(area.topics).map(topic => '<li class="topic-tag">' + escape(topic) + '</li>').join('') + '</ul></article>').join('');
     const figures = list(state.research.figures).filter(figure => record(figure) && safeURL(figure.image,true));
     $('#research-figure-section').hidden = !figures.length;
-    $('#research-figures').innerHTML = figures.map((figure,index) => '<figure class="figure-card' + (index === 0 ? ' wide' : '') + ' reveal"><button type="button" class="figure-open" data-title="' + escape(figure.title) + '" aria-label="Enlarge: ' + escape(figure.title) + '"><img src="' + escape(safeURL(figure.image,true)) + '" alt="' + escape(figure.title) + '" loading="lazy" decoding="async"></button><figcaption><h3>' + escape(figure.title) + '</h3><p lang="ko">' + escape(figure.title_ko) + '</p></figcaption></figure>').join('');
+    $('#research-figures').innerHTML = figures.map((figure,index) => '<figure class="figure-card' + (index === 0 ? ' wide' : '') + ' reveal"><button type="button" class="figure-open" data-title="' + escape(figure.title) + '" aria-label="' + escape(displayText('common.enlarge_label','Enlarge') + ': ' + text(figure.title)) + '"><img src="' + escape(safeURL(figure.image,true)) + '" alt="' + escape(figure.title) + '" loading="lazy" decoding="async"></button><figcaption><h3>' + escape(figure.title) + '</h3><p lang="ko">' + escape(figure.title_ko) + '</p></figcaption></figure>').join('');
   }
   function publicationCitation(publication) {
     let citation = text(publication.journal).trim();
@@ -184,17 +263,20 @@
     $('#publication-list').innerHTML = publications.map(publication => {
       const doi = publicationDOI(publication);
       const authors = escape(publication.authors).replace(/A\. Byeon/g,'<strong>A. Byeon</strong>');
-      return '<article class="publication-item" data-year="' + escape(publication.year) + '"><p class="pub-year">' + escape(publication.year) + '</p><div><h2>' + escape(publication.title) + '</h2><p class="pub-authors">' + authors + '</p><p class="pub-journal">' + escape(publicationCitation(publication)) + '</p>' + (doi ? '<a class="doi-link" href="' + escape(doi.url) + '" target="_blank" rel="noopener noreferrer">DOI: ' + escape(doi.label) + '</a>' : '') + '</div></article>';
+      const image = safeURL(publication.image,true);
+      const imageDescription = text(publication.image_alt).trim() || text(publication.title);
+      const thumbnail = image ? '<button type="button" class="figure-open publication-image" data-title="' + escape(imageDescription) + '" aria-label="' + escape(displayText('common.enlarge_label','Enlarge') + ': ' + imageDescription) + '"><img src="' + escape(image) + '" alt="' + escape(imageDescription) + '" loading="lazy" decoding="async"></button>' : '';
+      return '<article class="publication-item' + (image ? ' has-image' : '') + '" data-year="' + escape(publication.year) + '"><p class="pub-year">' + escape(publication.year) + '</p>' + thumbnail + '<div class="pub-body"><h2>' + escape(publication.title) + '</h2><p class="pub-authors">' + authors + '</p><p class="pub-journal">' + escape(publicationCitation(publication)) + '</p>' + (doi ? '<a class="doi-link" href="' + escape(doi.url) + '" target="_blank" rel="noopener noreferrer">DOI: ' + escape(doi.label) + '</a>' : '') + '</div></article>';
     }).join('');
     const previousYear = $('#publication-year').value;
     const years = [...new Set(publications.map(publication => text(publication.year)).filter(Boolean))].sort((a,b) => Number(b) - Number(a));
-    $('#publication-year').innerHTML = '<option value="">All years</option>' + years.map(year => '<option value="' + escape(year) + '">' + escape(year) + '</option>').join('');
+    $('#publication-year').innerHTML = '<option value="">' + escape(displayText('publications.all_years','All years')) + '</option>' + years.map(year => '<option value="' + escape(year) + '">' + escape(year) + '</option>').join('');
     if (years.includes(previousYear)) $('#publication-year').value = previousYear;
     const first = publications[0];
     $('#home-publication-section').hidden = !first;
     if (first) {
       const doi = publicationDOI(first);
-      $('#home-publication').innerHTML = '<article class="home-pub reveal"><p class="pub-year-large">' + escape(first.year) + '</p><div><h3>' + escape(first.title) + '</h3><p>' + escape(publicationCitation(first)) + '</p>' + (doi ? '<a class="text-link" href="' + escape(doi.url) + '" target="_blank" rel="noopener noreferrer">Read publication</a>' : '') + '</div></article>';
+      $('#home-publication').innerHTML = '<article class="home-pub reveal"><p class="pub-year-large">' + escape(first.year) + '</p><div><h3>' + escape(first.title) + '</h3><p>' + escape(publicationCitation(first)) + '</p>' + (doi ? '<a class="text-link" href="' + escape(doi.url) + '" target="_blank" rel="noopener noreferrer">' + escape(displayText('home.read_publication','Read publication')) + '</a>' : '') + '</div></article>';
     } else $('#home-publication').replaceChildren();
     filterPublications();
   }
@@ -207,7 +289,7 @@
       item.hidden = !matches;
       if (matches) count++;
     });
-    $('#publication-count').textContent = count + (count === 1 ? ' publication' : ' publications');
+    $('#publication-count').textContent = count + ' ' + (count === 1 ? displayText('common.publications_singular','publication') : displayText('common.publications_plural','publications'));
     $('#publication-empty').hidden = count > 0;
   }
   function currentPage() {
@@ -221,7 +303,7 @@
   function closeMenu() {
     nav.classList.remove('is-open');
     menu.setAttribute('aria-expanded','false');
-    menu.textContent = 'Menu';
+    menu.textContent = displayText('common.menu_button','Menu');
   }
   function route(focusHeading) {
     const page = currentPage();
@@ -271,7 +353,7 @@
     const delayedStatus = setTimeout(() => { $('#site-status').hidden = false; },350);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(),15000);
-    const kinds = ['site','professor','members','research','publications'];
+    const kinds = ['site','professor','members','research','publications','display'];
     const results = await Promise.allSettled(kinds.map(async kind => {
       const response = await fetch(new URL('data/' + kind + '.json',document.baseURI),{cache:'no-store',signal:controller.signal});
       if (!response.ok) throw new Error('Content request failed: ' + kind);
@@ -282,9 +364,17 @@
     const failed = [];
     results.forEach((result,index) => {
       const kind = kinds[index];
-      if (result.status === 'rejected') { failed.push(kind); return; }
+      if (result.status === 'rejected') {
+        // Presentation settings are optional so older content still loads during an upgrade.
+        if (kind === 'display') { if (!state.display) state.display = {}; }
+        else failed.push(kind);
+        return;
+      }
       if (kind === 'site') Object.assign(state,result.value);
-      else if (kind === 'members') state.members = result.value.members;
+      else if (kind === 'members') {
+        state.members = result.value.members;
+        state.memberGroupLabels = record(result.value.group_labels) ? result.value.group_labels : {};
+      }
       else state[kind] = result.value;
     });
     try {
@@ -314,7 +404,7 @@
     const open = !nav.classList.contains('is-open');
     nav.classList.toggle('is-open',open);
     menu.setAttribute('aria-expanded',String(open));
-    menu.textContent = open ? 'Close' : 'Menu';
+    menu.textContent = open ? displayText('common.close_button','Close') : displayText('common.menu_button','Menu');
   });
   document.addEventListener('keydown',event => {
     if (event.key === 'Escape' && nav.classList.contains('is-open')) { closeMenu(); menu.focus(); }
@@ -343,9 +433,29 @@
   document.addEventListener('error',event => {
     const image = event.target;
     if (!(image instanceof HTMLImageElement)) return;
+    if (image.id === 'brand-logo') {
+      const fallback = safeURL(defaultBrandLogo,true);
+      if (image.src !== fallback) image.src = fallback;
+      else {
+        image.hidden = true;
+        if ($('#brand-fallback')) $('#brand-fallback').hidden = false;
+      }
+      return;
+    }
+    if (image.id === 'hero-image') {
+      const fallback = safeURL(defaultHeroImage,true);
+      if (image.src !== fallback) image.src = fallback;
+      else image.hidden = true;
+      return;
+    }
     const container = image.closest('.portrait');
     if (container) container.outerHTML = placeholder(image.alt);
     const figure = image.closest('.figure-open');
+    if (figure?.classList.contains('publication-image')) {
+      figure.closest('.publication-item')?.classList.remove('has-image');
+      figure.remove();
+      return;
+    }
     if (figure) { figure.disabled = true; figure.setAttribute('aria-label','Image unavailable: ' + image.alt); }
   },true);
   $$('[data-member-filter]').forEach(button => button.addEventListener('click',() => { selectedGroup = button.dataset.memberFilter; filterMembers(); }));
@@ -360,7 +470,7 @@
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeDialog();
   });
   $('#back-top').addEventListener('click',() => {
-    window.scrollTo({top:0,behavior:reducedMotion.matches ? 'auto' : 'smooth'});
+    window.scrollTo({top:0,behavior:reducedMotion.matches || state.display?.theme?.animations === false ? 'auto' : 'smooth'});
     views.find(view => !view.hidden)?.querySelector('h1')?.focus({preventScroll:true});
   });
   $('#reload-data').addEventListener('click',loadData);

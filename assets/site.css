@@ -32,3 +32,66 @@
 @media(max-width:900px){.topic-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){#professor-photo .portrait{max-width:300px}.topic-list{grid-template-columns:repeat(2,minmax(0,1fr))}.site-status{font-size:.875rem;padding:12px 14px}}
 @media(max-width:370px){.topic-list{grid-template-columns:1fr}.topic-link{border-right:0;margin-right:0;padding-right:0}}
+
+/* Editable branding and labels keep their natural proportions and letter case. */
+:root{--logo-size:64px}
+.header-inner{--header-logo-size:var(--logo-size);padding-block:12px}
+.brand{flex:0 1 auto;min-width:0;max-width:45%}
+.brand-mark{width:var(--header-logo-size);height:var(--header-logo-size);aspect-ratio:1;flex:0 0 var(--header-logo-size);overflow:hidden}
+#brand-logo{grid-area:1/1;width:100%;height:100%;object-fit:contain}
+#brand-fallback{grid-area:1/1;max-width:100%;padding:3px;text-align:center;overflow-wrap:anywhere;line-height:1.1}
+.brand-name{min-width:0;overflow-wrap:anywhere}
+.nav-links{min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:0}
+.nav-links a{padding-block:12px;max-width:18ch;overflow-wrap:anywhere}
+.nav-links a[aria-current=page]::after{bottom:3px}
+.menu-toggle{flex:0 0 auto;max-width:40%;overflow-wrap:anywhere}
+.member-toolbar{flex-wrap:wrap}
+.filter-buttons{min-width:0;max-width:100%}
+.filter-button{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.group-heading{flex-wrap:wrap}
+.group-heading h2{min-width:0;overflow-wrap:anywhere}
+.member-role{font-size:.875rem;letter-spacing:.02em;text-transform:none;overflow-wrap:anywhere}
+
+/* Optional publication figures remain fully visible and open in the shared viewer. */
+.publication-item .pub-body{min-width:0}
+.publication-item h2{overflow-wrap:anywhere}
+.publication-item.has-image{grid-template-columns:86px 200px minmax(0,1fr);align-items:start}
+.publication-image{height:150px;margin:0;padding:12px;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:#fff;transition:border-color .2s,box-shadow .2s}
+.publication-image img{width:100%;height:100%;max-height:none;min-width:0;min-height:0;object-fit:contain}
+.publication-image:hover{border-color:var(--wine);box-shadow:0 3px 14px #1728320d}
+.publication-image:focus-visible{outline:3px solid var(--wine);outline-offset:4px}
+.publication-image:disabled{cursor:default;box-shadow:none}
+
+html[data-animations="false"] .reveal.reveal-ready{opacity:1;transform:none;transition:none}
+html[data-animations="false"] .button,
+html[data-animations="false"] .publication-image,
+html[data-animations="false"] .portrait>img{transition:none}
+html[data-animations="false"] .button:hover,
+html[data-animations="false"] .member-card:hover .portrait>img,
+html[data-animations="false"] .member-card:hover .portrait>svg{transform:none}
+
+@media(max-width:1080px){
+  .publication-item.has-image{grid-template-columns:64px 176px minmax(0,1fr);gap:22px}
+  .publication-image{height:136px}
+}
+@media(max-width:900px){
+  .header-inner{--header-logo-size:min(var(--logo-size),48px);gap:16px}
+  .brand{flex:1 1 auto;max-width:calc(100% - 80px)}
+  .nav-links{flex-wrap:nowrap;align-items:stretch;justify-content:flex-start}
+  .nav-links a{max-width:none;padding:13px 10px}
+  .publication-item.has-image{grid-template-columns:176px minmax(0,1fr);grid-template-areas:"year year" "figure body";gap:14px 24px}
+  .publication-item.has-image>.pub-year{grid-area:year}
+  .publication-item.has-image>.publication-image{grid-area:figure}
+  .publication-item.has-image>.pub-body{grid-area:body}
+}
+@media(max-width:640px){
+  .brand-name{max-width:none}
+  .member-role,.filter-button{font-size:.875rem}
+  .publication-item.has-image{grid-template-columns:minmax(0,1fr);grid-template-areas:"year" "figure" "body";gap:16px}
+  .publication-image{width:min(100%,360px);height:200px;padding:14px;justify-self:start}
+  .publication-item .pub-authors,.publication-item .pub-journal,.publication-item .doi-link{font-size:.875rem}
+}
+@media print{
+  .publication-item.has-image{grid-template-columns:60px 160px minmax(0,1fr);grid-template-areas:"year figure body";gap:20px}
+  .publication-image{width:160px;height:120px;padding:8px;box-shadow:none}
+}

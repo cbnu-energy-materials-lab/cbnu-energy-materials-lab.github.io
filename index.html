@@ -10,25 +10,25 @@
 <meta property="og:description" content="Materials for energy storage and conversion. Explore our research, people, and publications.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://cbnu-energy-materials-lab.github.io/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='5' fill='%23881743'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='white' font-family='Arial' font-size='22' font-weight='bold'%3EEML%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/site.css?v=20261203-cms1">
-<script src="assets/site.js?v=20261203-cms1" defer></script>
+<link rel="icon" id="site-icon" href="assets/images/eml-logo.png">
+<link rel="stylesheet" href="assets/site.css?v=20261203-editor2">
+<script src="assets/site.js?v=20261203-editor2" defer></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="#home" aria-label="Energy Materials Laboratory home">
-      <span class="brand-mark" aria-hidden="true" data-text="lab.short_name">EML</span>
+      <span class="brand-mark" aria-hidden="true"><img id="brand-logo" src="assets/images/eml-logo.png" alt="" width="64" height="64"><span id="brand-fallback" data-text="lab.short_name" hidden>EML</span></span>
       <span class="brand-name"><span data-text="lab.name">Energy Materials Laboratory</span><span class="brand-sub" data-text="lab.university">Chungbuk National University</span></span>
     </a>
     <button type="button" class="menu-toggle js-only" id="menu-toggle" aria-controls="primary-nav" aria-expanded="false">Menu</button>
     <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
-      <a href="#home" aria-current="page">Home</a><a href="#professor">Professor</a><a href="#members">Members</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#contact">Contact</a>
+      <a href="#home" aria-current="page" data-text="display.navigation.home">Home</a><a href="#professor" data-text="display.navigation.professor">Professor</a><a href="#members" data-text="display.navigation.members">Members</a><a href="#research" data-text="display.navigation.research">Research</a><a href="#publications" data-text="display.navigation.publications">Publications</a><a href="#contact" data-text="display.navigation.contact">Contact</a>
     </nav>
   </div>
 </header>
-<div class="site-status wrap" id="site-status" role="status" hidden><span id="site-status-text">Loading laboratory information…</span><button type="button" id="reload-data" hidden>Try again</button><a href="https://sites.google.com/view/aybyeonlab/home" id="status-source" hidden>Original laboratory website</a></div>
+<div class="site-status wrap" id="site-status" role="status" hidden><span id="site-status-text">Loading laboratory information…</span><button type="button" id="reload-data" hidden>Try again</button><a href="https://sites.google.com/view/aybyeonlab/home" id="status-source" data-text="display.common.original_site_link" hidden>Original laboratory website</a></div>
 <noscript><div class="site-status wrap">Please enable JavaScript to view the current members and publications. You can also visit our <a href="https://sites.google.com/view/aybyeonlab/home">original laboratory website</a> or email <a href="mailto:aybyeon@cbnu.ac.kr">aybyeon@cbnu.ac.kr</a>.</div></noscript>
 <main id="main">
 <section class="view" id="home" aria-labelledby="home-title">
@@ -41,26 +41,26 @@
         <p class="hero-tagline-ko" lang="ko" data-text="lab.tagline_ko" data-hide-empty></p>
         <div class="button-row"><a class="button light" href="#research" data-text="lab.research_label">Explore our research</a><a class="button outline-light" href="#members" data-text="lab.members_label">Meet our people</a></div>
       </div>
-      <div class="hero-visual" aria-hidden="true"><img src="assets/lattice.svg" alt="" width="520" height="430"><p class="hero-visual-label" data-text="lab.hero_caption">Structure · Chemistry · Energy</p></div>
+      <div class="hero-visual" aria-hidden="true"><img id="hero-image" src="assets/lattice.svg" alt="" width="520" height="430"><p class="hero-visual-label" data-text="lab.hero_caption">Structure · Chemistry · Energy</p></div>
     </div>
     <div class="wrap hero-meta"><span><span data-text="lab.department">Department of Chemical Engineering</span><br><span data-text="lab.university">Chungbuk National University</span></span><span lang="ko"><span data-text="lab.name_ko">에너지소재 연구실</span><br><span data-text="lab.department_ko">화학공학과</span></span></div>
   </div>
   <div class="section wrap">
-    <div class="intro-grid reveal"><div><p class="eyebrow">Our research</p><h2 data-text="lab.home_intro_title">At the intersection of materials and electrochemistry.</h2></div><div><p class="lead" data-text="lab.intro"></p><p class="subtitle-ko" lang="ko" data-text="lab.intro_ko"></p></div></div>
+    <div class="intro-grid reveal"><div><p class="eyebrow" data-text="display.home.research_eyebrow">Our research</p><h2 data-text="lab.home_intro_title">At the intersection of materials and electrochemistry.</h2></div><div><p class="lead" data-text="lab.intro"></p><p class="subtitle-ko" lang="ko" data-text="lab.intro_ko"></p></div></div>
     <div class="topic-list" id="home-topics"></div>
   </div>
   <div class="soft-section"><div class="section wrap people-feature">
-    <div class="reveal"><p class="eyebrow">Our people</p><h2 data-text="lab.people_title">Different perspectives. Shared curiosity.</h2><p class="lead" data-text="lab.people_description"></p><a class="text-link" href="#members">View all members</a></div>
+    <div class="reveal"><p class="eyebrow" data-text="display.home.people_eyebrow">Our people</p><h2 data-text="lab.people_title">Different perspectives. Shared curiosity.</h2><p class="lead" data-text="lab.people_description"></p><a class="text-link" href="#members" data-text="display.home.members_link">View all members</a></div>
     <div class="portrait-triptych reveal" id="home-portraits"></div>
   </div></div>
   <div class="section wrap" id="home-publication-section" hidden>
-    <div class="section-heading reveal"><div><p class="eyebrow">Published research</p><h2>Selected publication</h2></div><a class="text-link" href="#publications">All publications</a></div>
+    <div class="section-heading reveal"><div><p class="eyebrow" data-text="display.home.publication_eyebrow">Published research</p><h2 data-text="display.home.publication_title">Selected publication</h2></div><a class="text-link" href="#publications" data-text="display.home.publications_link">All publications</a></div>
     <div id="home-publication"></div>
   </div>
-  <div class="join-band"><div class="wrap join-inner"><div><h2 data-text="contact.recruitment.title">Join our laboratory.</h2><p data-text="contact.recruitment.description"></p></div><a class="button light" href="#contact">Get in touch</a></div></div>
+  <div class="join-band"><div class="wrap join-inner"><div><h2 data-text="contact.recruitment.title">Join our laboratory.</h2><p data-text="contact.recruitment.description"></p></div><a class="button light" href="#contact" data-text="display.home.contact_link">Get in touch</a></div></div>
 </section>
 <section class="view" id="professor" aria-labelledby="professor-title">
-  <div class="page-top"><div class="wrap"><p class="eyebrow">Principal investigator</p><h1 id="professor-title" tabindex="-1" data-text="professor.section_title">Professor</h1><p class="lead" lang="ko" data-text="professor.section_subtitle_ko">연구실 지도교수</p></div></div>
+  <div class="page-top"><div class="wrap"><p class="eyebrow" data-text="display.professor.eyebrow">Principal investigator</p><h1 id="professor-title" tabindex="-1" data-text="professor.section_title">Professor</h1><p class="lead" lang="ko" data-text="professor.section_subtitle_ko">연구실 지도교수</p></div></div>
   <div class="wrap page-main professor-layout">
     <aside class="professor-sidebar reveal">
       <div id="professor-photo"></div>
@@ -68,63 +68,63 @@
       <p class="side-detail"><span data-text="professor.department"></span><br><span data-text="professor.university"></span></p>
       <a class="email-link" data-email="professor.email" data-text="professor.email"></a>
       <a class="professor-phone" data-phone="professor.phone"></a>
-      <a class="button secondary" data-href="professor.scholar_url" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+      <a class="button secondary" data-href="professor.scholar_url" data-text="display.professor.scholar_button" target="_blank" rel="noopener noreferrer">Google Scholar</a>
     </aside>
     <div class="professor-body"><p class="professor-about reveal" data-text="professor.intro"></p>
-      <div class="cv-block reveal"><h2>Appointments</h2><div id="professor-career"></div></div>
-      <div class="cv-block reveal"><h2>Education</h2><div id="professor-education"></div></div>
-      <div class="cv-block reveal"><h2>Research interests</h2><div class="professor-topics" id="professor-topics"></div></div>
+      <div class="cv-block reveal"><h2 data-text="display.professor.career_title">Appointments</h2><div id="professor-career"></div></div>
+      <div class="cv-block reveal"><h2 data-text="display.professor.education_title">Education</h2><div id="professor-education"></div></div>
+      <div class="cv-block reveal"><h2 data-text="display.professor.interests_title">Research interests</h2><div class="professor-topics" id="professor-topics"></div></div>
     </div>
   </div>
 </section>
 <section class="view" id="members" aria-labelledby="members-title">
-  <div class="page-top"><div class="wrap"><p class="eyebrow">The people behind the research</p><h1 id="members-title" tabindex="-1">Members</h1><p class="lead">Our researchers and students.</p></div></div>
+  <div class="page-top"><div class="wrap"><p class="eyebrow" data-text="display.members.eyebrow">The people behind the research</p><h1 id="members-title" tabindex="-1" data-text="display.members.title">Members</h1><p class="lead" data-text="display.members.intro">Our researchers and students.</p></div></div>
   <div class="wrap page-main">
     <div class="member-toolbar">
-      <div class="filter-buttons js-only" role="group" aria-label="Filter members by role"><button type="button" class="filter-button" data-member-filter="all" aria-pressed="true">All members</button><button type="button" class="filter-button" data-member-filter="postdoc" aria-pressed="false">Postdoctoral</button><button type="button" class="filter-button" data-member-filter="phd" aria-pressed="false">Ph.D.</button><button type="button" class="filter-button" data-member-filter="masters" aria-pressed="false">M.S.</button><button type="button" class="filter-button" data-member-filter="undergraduate" aria-pressed="false">Undergraduate</button></div>
+      <div class="filter-buttons js-only" role="group" aria-label="Filter members by role"><button type="button" class="filter-button" data-member-filter="all" aria-pressed="true" data-text="display.members.all_filter">All members</button><button type="button" class="filter-button" data-member-filter="postdoc" aria-pressed="false">Postdoctoral Researchers</button><button type="button" class="filter-button" data-member-filter="phd" aria-pressed="false">Doctor Course</button><button type="button" class="filter-button" data-member-filter="masters" aria-pressed="false">Master Course</button><button type="button" class="filter-button" data-member-filter="undergraduate" aria-pressed="false">Undergraduate</button></div>
       <p class="member-count" id="member-count" aria-live="polite"></p>
     </div>
     <div id="member-groups"></div>
-    <p class="empty-state" id="members-empty" hidden>Member information will be updated soon.</p>
+    <p class="empty-state" id="members-empty" data-text="display.members.empty_text" hidden>Member information will be updated soon.</p>
   </div>
 </section>
 <section class="view" id="research" aria-labelledby="research-title">
-  <div class="page-top"><div class="wrap"><p class="eyebrow">Energy storage &amp; conversion</p><h1 id="research-title" tabindex="-1" data-text="research.title">Research</h1><p class="page-subtitle-ko" lang="ko" data-text="research.subtitle_ko" data-hide-empty></p><p class="lead" data-text="research.intro"></p></div></div>
+  <div class="page-top"><div class="wrap"><p class="eyebrow" data-text="display.research.eyebrow">Energy storage &amp; conversion</p><h1 id="research-title" tabindex="-1" data-text="research.title">Research</h1><p class="page-subtitle-ko" lang="ko" data-text="research.subtitle_ko" data-hide-empty></p><p class="lead" data-text="research.intro"></p></div></div>
   <div class="wrap page-main">
     <div class="research-overview" id="research-areas"></div>
-    <div id="research-figure-section"><div class="section-heading"><div><p class="eyebrow">A closer look</p><h2>Materials design</h2><p class="figure-hint">Select an image to view the full figure.</p></div></div>
+    <div id="research-figure-section"><div class="section-heading"><div><p class="eyebrow" data-text="display.research.figures_eyebrow">A closer look</p><h2 data-text="display.research.figures_title">Materials design</h2><p class="figure-hint" data-text="display.research.figures_hint">Select an image to view the full figure.</p></div></div>
     <div class="figure-grid" id="research-figures"></div></div>
   </div>
 </section>
 <section class="view" id="publications" aria-labelledby="publications-title">
-  <div class="page-top"><div class="wrap page-top-row"><div><p class="eyebrow">Research publications</p><h1 id="publications-title" tabindex="-1" data-text="publications.title">Selected Publications</h1><p class="page-subtitle-ko" lang="ko" data-text="publications.subtitle_ko" data-hide-empty></p><p class="lead" data-text="publications.intro"></p></div><a class="button secondary" data-href="publications.scholar_url" data-text="publications.scholar_label" target="_blank" rel="noopener noreferrer">Google Scholar</a></div></div>
+  <div class="page-top"><div class="wrap page-top-row"><div><p class="eyebrow" data-text="display.publications.eyebrow">Research publications</p><h1 id="publications-title" tabindex="-1" data-text="publications.title">Selected Publications</h1><p class="page-subtitle-ko" lang="ko" data-text="publications.subtitle_ko" data-hide-empty></p><p class="lead" data-text="publications.intro"></p></div><a class="button secondary" data-href="publications.scholar_url" data-text="publications.scholar_label" target="_blank" rel="noopener noreferrer">Google Scholar</a></div></div>
   <div class="wrap page-main">
     <div class="pub-controls js-only">
-      <div class="search-control"><label class="control-label" for="publication-query">Search publications</label><input id="publication-query" class="search-input" type="search" placeholder="Title, author, journal or DOI" autocomplete="off"></div>
-      <div><label class="control-label" for="publication-year">Year</label><select class="year-select" id="publication-year"><option value="">All years</option></select></div>
-      <button class="reset-button" id="publication-reset" type="button">Reset</button>
+      <div class="search-control"><label class="control-label" for="publication-query" data-text="display.publications.search_label">Search publications</label><input id="publication-query" class="search-input" type="search" placeholder="Title, author, journal or DOI" data-placeholder="display.publications.search_placeholder" autocomplete="off"></div>
+      <div><label class="control-label" for="publication-year" data-text="display.publications.year_label">Year</label><select class="year-select" id="publication-year"><option value="">All years</option></select></div>
+      <button class="reset-button" id="publication-reset" type="button" data-text="display.publications.reset_button">Reset</button>
     </div>
     <p class="pub-status" id="publication-count" aria-live="polite"></p>
     <div id="publication-list"></div>
-    <div id="publication-empty" class="empty-state" hidden><h2>No matching publications</h2><p>Try another keyword or select “All years”.</p></div>
+    <div id="publication-empty" class="empty-state" hidden><h2 data-text="display.publications.empty_title">No matching publications</h2><p data-text="display.publications.empty_message">Try another keyword or select “All years”.</p></div>
   </div>
 </section>
 <section class="view" id="contact" aria-labelledby="contact-title">
-  <div class="page-top"><div class="wrap"><p class="eyebrow">Connect with us</p><h1 id="contact-title" tabindex="-1" data-text="contact.title">Contact</h1><p class="page-subtitle-ko" lang="ko" data-text="contact.subtitle_ko" data-hide-empty></p><p class="lead" data-text="contact.intro"></p></div></div>
+  <div class="page-top"><div class="wrap"><p class="eyebrow" data-text="display.contact.eyebrow">Connect with us</p><h1 id="contact-title" tabindex="-1" data-text="contact.title">Contact</h1><p class="page-subtitle-ko" lang="ko" data-text="contact.subtitle_ko" data-hide-empty></p><p class="lead" data-text="contact.intro"></p></div></div>
   <div class="wrap page-main">
     <div class="contact-grid">
-      <div class="reveal"><div class="contact-block"><h2>Research inquiries</h2><p><span data-text="contact.name">Ayeong Byeon</span> <span lang="ko" data-text="contact.name_ko">변아영</span></p><p><a data-email="contact.email" data-text="contact.email" href="mailto:aybyeon@cbnu.ac.kr">aybyeon@cbnu.ac.kr</a></p><p><a id="contact-phone" data-phone="contact.phone"></a><br><a id="contact-phone-international" class="international-phone" data-phone="contact.phone_international"></a></p></div>
-        <div class="contact-block"><h2>Visit the laboratory</h2><p data-text="contact.address_en"></p><p lang="ko" class="address-ko" data-text="contact.address_ko"></p><div class="button-row"><a class="button secondary" data-href="contact.map_url" target="_blank" rel="noopener noreferrer">View campus on map</a></div></div>
+      <div class="reveal"><div class="contact-block"><h2 data-text="display.contact.inquiries_title">Research inquiries</h2><p><span data-text="contact.name">Ayeong Byeon</span> <span lang="ko" data-text="contact.name_ko">변아영</span></p><p><a data-email="contact.email" data-text="contact.email" href="mailto:aybyeon@cbnu.ac.kr">aybyeon@cbnu.ac.kr</a></p><p><a id="contact-phone" data-phone="contact.phone"></a><br><a id="contact-phone-international" class="international-phone" data-phone="contact.phone_international"></a></p></div>
+        <div class="contact-block"><h2 data-text="display.contact.visit_title">Visit the laboratory</h2><p data-text="contact.address_en"></p><p lang="ko" class="address-ko" data-text="contact.address_ko"></p><div class="button-row"><a class="button secondary" data-href="contact.map_url" data-text="display.contact.map_button" target="_blank" rel="noopener noreferrer">View campus on map</a></div></div>
       </div>
-      <aside class="location-card reveal"><p class="eyebrow" data-text="lab.university">Chungbuk National University</p><h2 data-text="lab.name">Energy Materials Laboratory</h2><dl class="room-detail"><div><dt>Building</dt><dd data-text="contact.building"></dd></div><div><dt>Room</dt><dd data-text="contact.room"></dd></div></dl><p><span data-text="lab.department"></span><br>Postal code <span data-text="contact.postal_code"></span></p></aside>
+      <aside class="location-card reveal"><p class="eyebrow" data-text="lab.university">Chungbuk National University</p><h2 data-text="lab.name">Energy Materials Laboratory</h2><dl class="room-detail"><div><dt data-text="display.contact.building_label">Building</dt><dd data-text="contact.building"></dd></div><div><dt data-text="display.contact.room_label">Room</dt><dd data-text="contact.room"></dd></div></dl><p><span data-text="lab.department"></span><br><span data-text="display.contact.postal_label">Postal code</span> <span data-text="contact.postal_code"></span></p></aside>
     </div>
     <div class="contact-recruit reveal"><h2 data-text="contact.recruitment.title"></h2><p class="recruit-title-ko" lang="ko" data-text="contact.recruitment.title_ko" data-hide-empty></p><p data-text="contact.recruitment.description"></p><p lang="ko" data-text="contact.recruitment.description_ko"></p><a class="button" data-email="contact.recruitment.email" data-text="contact.recruitment.contact_label">Contact the lab</a></div>
   </div>
 </section>
 </main>
 <footer class="site-footer">
-  <div class="wrap"><div class="footer-main"><div class="footer-info"><p class="footer-brand" data-text="lab.name">Energy Materials Laboratory</p><p><span data-text="lab.department">Department of Chemical Engineering</span>, <span data-text="lab.university">Chungbuk National University</span></p><p data-text="contact.address_en"></p><a class="footer-email" data-email="contact.email" data-text="contact.email" href="mailto:aybyeon@cbnu.ac.kr">aybyeon@cbnu.ac.kr</a></div><img class="university-logo" id="university-logo" src="assets/images/university.png" alt="Chungbuk National University — 충북대학교" width="1200" height="300" loading="lazy"></div><div class="footer-bottom"><span>© <span id="copyright-year">2026</span> <span data-text="lab.name">Energy Materials Laboratory</span>. All rights reserved.</span><a data-href="lab.original_site" href="https://sites.google.com/view/aybyeonlab/home" target="_blank" rel="noopener noreferrer">Original laboratory website</a><a href="admin/" class="editor-link">Editor login</a><button type="button" class="back-top js-only" id="back-top">Back to top</button></div></div>
+  <div class="wrap"><div class="footer-main"><div class="footer-info"><p class="footer-brand" data-text="lab.name">Energy Materials Laboratory</p><p><span data-text="lab.department">Department of Chemical Engineering</span>, <span data-text="lab.university">Chungbuk National University</span></p><p data-text="contact.address_en"></p><a class="footer-email" data-email="contact.email" data-text="contact.email" href="mailto:aybyeon@cbnu.ac.kr">aybyeon@cbnu.ac.kr</a></div><img class="university-logo" id="university-logo" src="assets/images/university.png" alt="Chungbuk National University — 충북대학교" width="1200" height="300" loading="lazy"></div><div class="footer-bottom"><span>© <span id="copyright-year">2026</span> <span data-text="lab.name">Energy Materials Laboratory</span>. <span data-text="display.common.copyright_text">All rights reserved.</span></span><a data-href="lab.original_site" data-text="display.common.original_site_link" href="https://sites.google.com/view/aybyeonlab/home" target="_blank" rel="noopener noreferrer">Original laboratory website</a><a href="admin/" class="editor-link" data-text="display.common.editor_login">Editor login</a><button type="button" class="back-top js-only" id="back-top" data-text="display.common.back_to_top">Back to top</button></div></div>
 </footer>
-<dialog class="image-dialog" id="figure-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><h2 id="dialog-title">Research figure</h2><button type="button" class="dialog-close" id="dialog-close">Close</button></div><img id="dialog-image" alt=""></dialog>
+<dialog class="image-dialog" id="figure-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><h2 id="dialog-title">Research figure</h2><button type="button" class="dialog-close" id="dialog-close" data-text="display.common.close_button">Close</button></div><img id="dialog-image" alt=""></dialog>
 </body>
 </html>

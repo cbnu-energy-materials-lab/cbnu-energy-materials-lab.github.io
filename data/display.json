@@ -1,0 +1,81 @@
+{
+  "theme": {
+    "accent": "#881743",
+    "hero_background": "#142a36",
+    "font_size": 16,
+    "logo_size": 64,
+    "animations": true
+  },
+  "navigation": {
+    "home": "Home",
+    "professor": "Professor",
+    "members": "Members",
+    "research": "Research",
+    "publications": "Publications",
+    "contact": "Contact"
+  },
+  "home": {
+    "research_eyebrow": "Our research",
+    "people_eyebrow": "Our people",
+    "members_link": "View all members",
+    "publication_eyebrow": "Published research",
+    "publication_title": "Selected publication",
+    "publications_link": "All publications",
+    "contact_link": "Get in touch",
+    "read_publication": "Read publication"
+  },
+  "professor": {
+    "eyebrow": "Principal investigator",
+    "career_title": "Appointments",
+    "education_title": "Education",
+    "interests_title": "Research interests",
+    "scholar_button": "Google Scholar"
+  },
+  "members": {
+    "eyebrow": "The people behind the research",
+    "title": "Members",
+    "intro": "Our researchers and students.",
+    "all_filter": "All members",
+    "interests_label": "Research Interests",
+    "empty_text": "Member information will be updated soon."
+  },
+  "research": {
+    "eyebrow": "Energy storage & conversion",
+    "figures_eyebrow": "A closer look",
+    "figures_title": "Materials design",
+    "figures_hint": "Select an image to view the full figure."
+  },
+  "publications": {
+    "eyebrow": "Research publications",
+    "search_label": "Search publications",
+    "search_placeholder": "Title, author, journal or DOI",
+    "year_label": "Year",
+    "all_years": "All years",
+    "reset_button": "Reset",
+    "empty_title": "No matching publications",
+    "empty_message": "Try another keyword or select “All years”."
+  },
+  "contact": {
+    "eyebrow": "Connect with us",
+    "inquiries_title": "Research inquiries",
+    "visit_title": "Visit the laboratory",
+    "map_button": "View campus on map",
+    "building_label": "Building",
+    "room_label": "Room",
+    "postal_label": "Postal code"
+  },
+  "common": {
+    "menu_button": "Menu",
+    "close_button": "Close",
+    "back_to_top": "Back to top",
+    "original_site_link": "Original laboratory website",
+    "editor_login": "Editor login",
+    "photo_placeholder": "Photo coming soon",
+    "copyright_text": "All rights reserved.",
+    "enlarge_label": "Enlarge",
+    "members_singular": "member",
+    "members_plural": "members",
+    "publications_singular": "publication",
+    "publications_plural": "publications"
+  }
+}
