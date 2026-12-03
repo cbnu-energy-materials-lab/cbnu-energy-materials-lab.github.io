@@ -17,6 +17,13 @@
   const defaultBrandLogo = '/assets/images/eml-logo.png';
   const defaultHeroImage = 'assets/lattice.svg';
   const defaultHeroBackground = '/assets/images/hero-lab-background-hq.png';
+  const defaultSectionBackgrounds = {
+    members:'/assets/images/members-cover-v1.png',
+    research:'/assets/images/research-cover-v1.png',
+    publications:'/assets/images/publications-cover-v1.png'
+  };
+  const sectionCoverFrames = new Map();
+  const sectionCoverSources = new WeakMap();
   const groups = [
     ['postdoc','Postdoctoral Researchers'],
     ['phd','Doctor Course'],
@@ -133,6 +140,7 @@
     const view = document.getElementById(page);
     if (!view || view.hidden) return;
     configureViewMotion();
+    playSectionCoverIntro(page);
     if (motionPages.has(page)) replayReveals(view,'.reveal');
     revealIn(view);
   }
@@ -171,6 +179,80 @@
   function boundedNumber(value,min,max,fallback) {
     const number = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
     return Number.isFinite(number) ? Math.min(max,Math.max(min,number)) : fallback;
+  }
+  function sectionCoverSettings(page) {
+    return record(state.display?.[page]) ? state.display[page] : {};
+  }
+  function sectionCoverMotionEnabled(cover) {
+    const page = cover?.dataset.sectionCover;
+    const settings = sectionCoverSettings(page);
+    const enabled = page === 'publications' ? settings.timeline_motion !== false : settings.motion !== false;
+    return !!cover && cover.classList.contains('section-cover') && enabled && revealMotionEnabled(cover);
+  }
+  function stopSectionCoverIntro(cover) {
+    const frame = sectionCoverFrames.get(cover);
+    if (frame != null) cancelAnimationFrame(frame);
+    sectionCoverFrames.delete(cover);
+    cover.classList.remove('is-cover-pending','is-cover-playing');
+    cover.classList.add('is-cover-static');
+  }
+  function stopSectionCoverIntros() {
+    $$('[data-section-cover]').forEach(stopSectionCoverIntro);
+  }
+  function recoverSectionCoverImage(image) {
+    const page = image.dataset.coverImage;
+    const cover = image.closest('[data-section-cover]');
+    if (!cover || !Object.prototype.hasOwnProperty.call(defaultSectionBackgrounds,page)) return;
+    const fallback = safeURL(defaultSectionBackgrounds[page],true);
+    // A failed custom upload falls back once; a missing default leaves the readable solid cover.
+    if (fallback && image.src !== fallback) {
+      image.hidden = false;
+      image.src = fallback;
+    } else {
+      image.hidden = true;
+      cover.classList.add('cover-background-unavailable');
+    }
+  }
+  function configureSectionCovers() {
+    for (const [page,fallback] of Object.entries(defaultSectionBackgrounds)) {
+      const cover = document.querySelector('[data-section-cover="' + page + '"]');
+      if (!cover) continue;
+      const settings = sectionCoverSettings(page);
+      cover.classList.toggle('section-cover',settings.cover_enabled !== false);
+      cover.style.setProperty('--section-overlay-opacity',String(boundedNumber(settings.overlay_opacity,70,98,90) / 100));
+      cover.style.setProperty('--section-background-position',boundedNumber(settings.background_position,0,100,65) + '%');
+      const image = cover.querySelector('[data-cover-image]');
+      const source = safeURL(settings.background_image,true) || safeURL(fallback,true);
+      if (image && source && sectionCoverSources.get(image) !== source) {
+        sectionCoverSources.set(image,source);
+        image.hidden = false;
+        cover.classList.remove('cover-background-unavailable');
+        if (image.src !== source) image.src = source;
+        else if (image.complete && !image.naturalWidth) recoverSectionCoverImage(image);
+      }
+      cover.dataset.coverMotion = String(sectionCoverMotionEnabled(cover));
+      if (!sectionCoverMotionEnabled(cover)) stopSectionCoverIntro(cover);
+    }
+  }
+  function playSectionCoverIntro(page) {
+    stopSectionCoverIntros();
+    const cover = document.querySelector('[data-section-cover="' + page + '"]');
+    if (!cover) return;
+    cover.dataset.coverMotion = String(sectionCoverMotionEnabled(cover));
+    if (!sectionCoverMotionEnabled(cover) || cover.closest('[hidden]') || document.hidden) return;
+    cover.classList.remove('is-cover-static');
+    cover.classList.add('is-cover-pending');
+    sectionCoverFrames.set(cover,requestAnimationFrame(() => {
+      sectionCoverFrames.set(cover,requestAnimationFrame(() => {
+        sectionCoverFrames.delete(cover);
+        if (currentPage() !== page || cover.closest('[hidden]') || !sectionCoverMotionEnabled(cover) || document.hidden) {
+          stopSectionCoverIntro(cover);
+          return;
+        }
+        cover.classList.remove('is-cover-pending');
+        cover.classList.add('is-cover-playing');
+      }));
+    }));
   }
   function heroSettings() {
     return record(state.display?.hero) ? state.display.hero : {};
@@ -235,6 +317,7 @@
     root.dataset.animations = String(theme.animations !== false);
     configureHero();
     configureViewMotion();
+    configureSectionCovers();
     if (theme.animations === false) {
       observer?.disconnect();
       $$('.reveal-ready').forEach(element => element.classList.add('is-visible'));
@@ -551,6 +634,7 @@
   }
   function route(focusHeading) {
     const page = currentPage();
+    stopSectionCoverIntros();
     for (const view of views) {
       view.hidden = view.id !== page;
       if (view.hidden) {
@@ -687,6 +771,10 @@
   document.addEventListener('error',event => {
     const image = event.target;
     if (!(image instanceof HTMLImageElement)) return;
+    if (image.hasAttribute('data-cover-image')) {
+      recoverSectionCoverImage(image);
+      return;
+    }
     if (image.id === 'hero-background-image') {
       const fallback = safeURL(defaultHeroBackground,true);
       if (image.src !== fallback) image.src = fallback;
@@ -762,12 +850,14 @@
     if (reducedMotion.matches) { observer?.disconnect(); $$('.reveal-ready').forEach(element => element.classList.add('is-visible')); }
     configureHero();
     configureViewMotion();
+    configureSectionCovers();
     if (!reducedMotion.matches && currentPage() === 'home' && !loading) playHeroIntro();
     if (!reducedMotion.matches && !loading && motionPages.has(currentPage())) enterViewMotion(currentPage());
   });
   document.addEventListener('visibilitychange',() => {
     if (document.hidden) {
       stopHeroIntro();
+      stopSectionCoverIntros();
       views.forEach(cancelRevealReplay);
     }
   });

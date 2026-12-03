@@ -669,9 +669,36 @@ content:
         label: Google Scholar 버튼
         type: string
     - name: members
-      label: 멤버 페이지 문구
+      label: 멤버 페이지 · 배경 · 문구
       type: object
       fields:
+      - name: cover_enabled
+        label: 사진 배경 표지 사용
+        type: boolean
+        default: true
+        description: 켜면 멤버 페이지 상단에 배경 이미지와 어두운 그라데이션을 표시합니다. 끄면 연회색 배경으로 돌아갑니다.
+      - name: background_image
+        label: 표지 배경 이미지
+        type: image
+        default: /assets/images/members-cover-v1.png
+        description: 멤버 페이지 상단 배경입니다. 비우면 기본 협업 이미지를 사용합니다. 가로로 넓고 오른쪽에 주제가 있는 사진을 권장합니다. 화면 크기에 따라 가장자리가 잘릴 수 있습니다.
+        options:
+          media: images
+      - name: overlay_opacity
+        label: 배경을 어둡게 하는 정도 (%)
+        type: number
+        default: 90
+        description: 70–98 사이의 숫자를 입력하세요. 숫자가 클수록 배경이 어두워집니다. 기본값은 90입니다.
+      - name: background_position
+        label: 배경 사진의 가로 중심 (%)
+        type: number
+        default: 65
+        description: 사진이 잘릴 때 보여 줄 위치입니다. 0은 왼쪽, 50은 가운데, 100은 오른쪽입니다. 기본값은 65입니다.
+      - name: motion
+        label: 멤버 페이지 등장 효과
+        type: boolean
+        default: true
+        description: 메뉴를 누를 때 표지에 빛이 지나가고 제목과 멤버 사진, 소개가 차례로 나타납니다. 전체 '등장 애니메이션 사용'을 끄면 이 효과도 꺼집니다.
       - name: eyebrow
         label: 페이지 위 작은 제목
         type: string
@@ -691,9 +718,36 @@ content:
         label: 멤버가 없을 때 안내
         type: text
     - name: research
-      label: 연구 페이지 문구
+      label: 연구 페이지 · 배경 · 문구
       type: object
       fields:
+      - name: cover_enabled
+        label: 사진 배경 표지 사용
+        type: boolean
+        default: true
+        description: 켜면 연구 페이지 상단에 배경 이미지와 어두운 그라데이션을 표시합니다. 끄면 연회색 배경으로 돌아갑니다.
+      - name: background_image
+        label: 표지 배경 이미지
+        type: image
+        default: /assets/images/research-cover-v1.png
+        description: 연구 페이지 상단 배경입니다. 비우면 기본 전기화학 연구 이미지를 사용합니다. 가로로 넓고 오른쪽에 주제가 있는 사진을 권장합니다. 화면 크기에 따라 가장자리가 잘릴 수 있습니다.
+        options:
+          media: images
+      - name: overlay_opacity
+        label: 배경을 어둡게 하는 정도 (%)
+        type: number
+        default: 90
+        description: 70–98 사이의 숫자를 입력하세요. 숫자가 클수록 배경이 어두워집니다. 기본값은 90입니다.
+      - name: background_position
+        label: 배경 사진의 가로 중심 (%)
+        type: number
+        default: 65
+        description: 사진이 잘릴 때 보여 줄 위치입니다. 0은 왼쪽, 50은 가운데, 100은 오른쪽입니다. 기본값은 65입니다.
+      - name: motion
+        label: 연구 페이지 등장 효과
+        type: boolean
+        default: true
+        description: 메뉴를 누를 때 표지에 빛이 지나가고 제목, 연구 분야와 그림이 차례로 나타납니다. 전체 '등장 애니메이션 사용'을 끄면 이 효과도 꺼집니다.
       - name: eyebrow
         label: 페이지 위 작은 제목
         type: string
@@ -707,14 +761,36 @@ content:
         label: 이미지 확대 안내
         type: text
     - name: publications
-      label: 논문 페이지 문구
+      label: 논문 페이지 · 배경 · 문구
       type: object
       fields:
-      - name: timeline_motion
-        label: 타임라인 등장 효과
+      - name: cover_enabled
+        label: 사진 배경 표지 사용
         type: boolean
         default: true
-        description: 연도와 논문 카드가 화면에 들어오면 차례로 나타납니다. 전체 '등장 애니메이션 사용'을 끄면 이 효과도 꺼집니다.
+        description: 켜면 논문 페이지 상단에 배경 이미지와 어두운 그라데이션을 표시합니다. 끄면 연회색 배경으로 돌아갑니다.
+      - name: background_image
+        label: 표지 배경 이미지
+        type: image
+        default: /assets/images/publications-cover-v1.png
+        description: 논문 페이지 상단 배경입니다. 비우면 기본 학술 자료 이미지를 사용합니다. 가로로 넓고 오른쪽에 주제가 있는 사진을 권장합니다. 화면 크기에 따라 가장자리가 잘릴 수 있습니다.
+        options:
+          media: images
+      - name: overlay_opacity
+        label: 배경을 어둡게 하는 정도 (%)
+        type: number
+        default: 90
+        description: 70–98 사이의 숫자를 입력하세요. 숫자가 클수록 배경이 어두워집니다. 기본값은 90입니다.
+      - name: background_position
+        label: 배경 사진의 가로 중심 (%)
+        type: number
+        default: 65
+        description: 사진이 잘릴 때 보여 줄 위치입니다. 0은 왼쪽, 50은 가운데, 100은 오른쪽입니다. 기본값은 65입니다.
+      - name: timeline_motion
+        label: 논문 페이지 등장 효과
+        type: boolean
+        default: true
+        description: 메뉴를 누를 때 표지에 빛이 지나가고 제목, 연도별 타임라인과 논문 목록이 차례로 나타납니다. 전체 '등장 애니메이션 사용'을 끄면 이 효과도 꺼집니다.
       - name: eyebrow
         label: 페이지 위 작은 제목
         type: string
